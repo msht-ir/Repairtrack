@@ -1,0 +1,291 @@
+﻿@page "/PgOrder"
+@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject FeService feService
+@inject IJSRuntime JSRuntine
+@inject ISnackbar Snackbar
+
+<PageTitle>Repairtrack - Orders</PageTitle>
+<div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+    @if(appState.User == "customer")
+        {
+        <h6>کاربر: مشتري</h6>
+        }
+    else if (appState.User == "repairman")
+        {
+        <h6>کاربر: تعميرکار</h6>
+        }
+    else if (appState.User == "store")
+        {
+        <h6>کاربر: مسئول تعميرگاه</h6>
+        }
+    <EditForm Model="order" style="display:flex; flex-direction:column; justify-content:center; align-items:center;text-align:center;max-width:480px;">
+        <MudContainer Class="m-2 px-0">
+            <MudCard Class="mx-0">
+                <MudCardContent Style="background-color:rgba(248,248,248, 1);">
+                    <div style="font-weight:bold; color:indianred">
+                        @order.OrderDateTime<br />
+                    </div>
+                    @if (appState.User == "repairman")
+                        {
+                        <div>مشتري: @order.CustomerName <span style="font-size:smaller;"> - @order.CustomerMobile</span></div>
+                        }
+                    else
+                        {
+                        <div style="font-size:smaller;">مشتري: @order.CustomerName</div>
+                        }
+                    @order.DeviceTypeName - @order.DeviceBrandName<br />
+                    <hr />
+                    <div style="font-weight:bold;white-space: pre-wrap;">
+                        @order.OrderDetail<br />
+                    </div>
+                    <hr />
+                    <div style="font-size:small; color:green">
+                        تعميرگاه: @order.StoreName<br />
+                    </div>
+                    <div style="font-size:small; color:royalblue">
+                        تعميرکار: @order.RepairmanName<br />
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudContainer>
+        <br />
+        @* STATA *@
+        <br />
+        @if (appState.Cmd == "addnewstatus")
+            {
+            <MudContainer Class="m-1 px-0">
+                <MudCard Class="mx-0">
+                    <MudCardContent Style="background-color:rgba(248,248,248, 1);">
+                            <h6>ثبت وضعيت</h6>
+                            <MudSelect T="string" @ref="refStata" Label="" @bind-Value="strStatus" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;min-width:300px; direction:rtl; text-align:right;">
+                                <MudSelectItem Value=@strStatus Style="direction:rtl;">انتخاب کنيد</MudSelectItem>
+                                @foreach (string statusText in lstStatusTemplates)
+                                    {
+                                    <MudSelectItem Value=@statusText Style="direction:rtl">@statusText</MudSelectItem>
+                                    }
+                            </MudSelect>
+                        <div Class="d-flex gap-3 align-items-center align-content-center m-3" style="justify-content: center; align-items: center;text-align:center;">
+                            <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="BtnCancel" Style="font-family:Tahoma;margin-bottom:10px;">انصراف</MudButton>
+                                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Save" Size="Size.Small" OnClick="BtnCreateNewStatus" Style="font-family:Tahoma;margin-bottom:10px;">ثبت</MudButton>
+                            </div>
+                    </MudCardContent>
+                </MudCard>
+            </MudContainer>            
+            }
+        else
+            {
+            if(appState.User=="repairman")
+                {
+                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.ControlPoint" Size="Size.Small" OnClick="AddNewStatus" Style="font-family:Tahoma;margin-bottom:10px;">ثبت وضعيت</MudButton>
+                }
+            }
+
+        @foreach (Status status in order.Stata)
+        {
+        <MudContainer Class="m-1 px-0">
+            <MudCard Class="mx-0">
+                <MudCardContent Style="background-color:rgba(242,242,242, 1);">
+                    <div class="d-flex gap-3">
+                        <div style="font-weight:bold; color:indianred">@status.StatusDateTime</div>
+                        <div style="text-align:right">@status.StatusText</div>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudContainer>            
+        }
+        <br />
+        @* CHATS *@
+        <div class="m-4 accordion align-items-center" id="accordionIndex" style="text-align:center;min-width:380px;max-width:480px;">
+            <div class="accordion-item">
+                <h2 class="accordion-header" style="direction:rtl;">
+                    <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapseZero" aria-expanded="false" aria-controls="collapseZero">
+                        <h6 style="color:lightseagreen; margin-left:15px;"> يادداشت ها</h6>
+                    </button>
+                </h2>
+                <div id="collapseZero" class="accordion-collapse collapse" data-bs-parent="#accordionIndex">
+                    <div class="accordion-body" style="text-align:center;margin-bottom:25px;text-align:center;">
+                        @if (appState.Cmd == "addnewchat")
+                            {
+                            <h6>يادداشت جديد</h6>
+                            <MudTextField @ref="refChat" @bind-Value="strChat" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="5" Style="font-size:small;min-width:300px;direction:rtl" />
+                            <div Class="d-flex gap-3 align-items-center align-content-center " style="justify-content: center; align-items: center;text-align:center;margin-top:20px;">
+                                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="BtnCancel" Style="font-family:Tahoma;margin-bottom:10px;">انصراف</MudButton>
+                                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Save" Size="Size.Small" OnClick="BtnCreateNewChat" Style="font-family:Tahoma;margin-bottom:10px;">ثبت يادداشت</MudButton>
+                            </div>
+                            }
+                        else
+                            {
+                            <div Class="d-flex gap-3 align-items-center align-content-center " style="justify-content: center; align-items: center;text-align:center;">
+                                @if ((appState.User == "customer") || (appState.User == "repairman"))
+                                {
+                                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Refresh" Size="Size.Small" Style="font-family:Tahoma;" OnClick='@(() => BtnRefresh())'>ليست</MudButton>
+                                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.ControlPoint" Size="Size.Small" Style="font-family:Tahoma;" OnClick='@(() => AddNewChat())'>يادداشت جديد</MudButton>
+                                }
+
+                            </div>
+                            }
+                        <hr />
+                        @foreach (Chat chat in order.Chats)
+                            {
+                            <MudContainer Class="m-2 px-0">
+                                <MudCard Class="mx-0">
+                                    <MudCardContent Style="background-color:rgba(248,248,248, 1);">
+                                        <div style="font-weight:bold; color:indianred">@chat.ChatDateTime</div>
+                                        @if ((chat.ChatTags & 2) == 2)
+                                            {
+                                            <p style="font-size:smaller;color:green">@order.CustomerName</p>
+                                            }
+                                        else
+                                            {
+                                            <p style="font-size:smaller;color:royalblue">@order.RepairmanName</p>
+                                            }
+                                        <div style="text-align:right;white-space: pre-wrap;">@chat.ChatText</div>
+                                    </MudCardContent>
+                                </MudCard>
+                            </MudContainer>                        
+                            }
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if (appState.User == "customer")
+            {
+            <br />
+            <MudContainer Class="m-2 px-0">
+                <MudCard Class="mx-0">
+                    <MudCardContent Style="background-color:rgba(248,248,248, 1);">
+                        <div style="font-weight:bold; color:indianred">@store.StoreName</div>
+                        <hr />
+                        <div style="color:black;font-size:smaller;font-weight:bold;">@store.StoreAds1</div>
+                        <div style="color:royalblue;white-space: pre-wrap;">@store.StoreAds2</div>
+                        <hr />
+                        <div style="color:black; font-size:smaller">@store.StoreAddress</div>
+                    </MudCardContent>
+                </MudCard>
+            </MudContainer>
+            }
+    </EditForm>
+    <br />
+    <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" Style="font-family:Tahoma;" OnClick='@(() => BtnBackToOrders())'>بازگشت به ليست سفارشات</MudButton>
+</div>
+
+@code {
+    private MudSelect<string> refStata;
+    private MudTextField<string> refChat;
+    private MudTextField<string> refStatus;
+    private string strStatus = "";
+    private string strChat = "";
+    private List<string> lstStatusTemplates = new List<string>();
+    private Order order = new Order();
+    private Store store = new Store ();
+    private bool _firstRender = true;
+
+    //LifeCycleEvents
+    protected override async Task OnInitializedAsync ()
+        {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        @if (appState.LoginStatus != "loggedin")
+            {
+            appState.SetCmd("customercheck");
+            Navman.NavigateTo ("/");
+            }
+        else
+            {
+            order = await feService.Read_OrderAsync (Convert.ToInt32 (appState.OrderId));
+            lstStatusTemplates = await feService.Read_StatusTemplatesAsync ();
+            @if (appState.User == "customer")
+                {
+                Repairman repairman = await feService.Read_RepairmanInfoAsync (order.RepairmanId);
+                store = await feService.Read_StoreAsync (Convert.ToInt32 (repairman.StoreId));
+                }
+            StateHasChanged();
+            }
+        }
+    protected override async Task OnAfterRenderAsync (bool firstRender)
+        {
+        if (_firstRender)
+            {
+            _firstRender = false;
+            await Task.Delay(1);
+            }
+        }
+    private void TriggerRender ()
+        {
+        InvokeAsync(StateHasChanged);
+        }
+    public void Dispose ()
+        {
+        appState.OnChange -= TriggerRender;
+        }
+    private void AddNewStatus ()
+        {
+        appState.SetCmd ("addnewstatus");
+        }
+    private async Task BtnCreateNewStatus ()
+        {
+        if (strStatus.Length > 0)
+            {
+            Status status = new Status();
+            status.OrderId = Convert.ToInt32(appState.OrderId);
+            status.StatusText = strStatus;
+            status.StatusDateTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            //save
+            bool result = await feService.Create_StatusAsync (status);
+            //refresh page
+            order = await feService.Read_OrderAsync(Convert.ToInt32(appState.OrderId));
+            appState.SetCmd("");
+            }
+        }
+    private void AddNewChat ()
+        {
+        appState.SetCmd("addnewchat");
+        }
+    private async Task BtnCreateNewChat ()
+        {
+        if (strChat.Length > 0)
+            {
+            Chat chat = new Chat ();
+            chat.ChatText = strChat;
+            chat.OrderId = Convert.ToInt32(appState.OrderId);
+            switch (appState.User)
+                {
+                case "customer":
+                        {
+                        chat.ChatSenderId = Convert.ToInt32 (appState.PersonId);
+                        chat.ChatTags = 3; //rtl , from customer
+                        break;
+                        }
+                case "repairman":
+                        {
+                        chat.ChatSenderId = Convert.ToInt32 (appState.RepairmanId);
+                        chat.ChatTags = 1; //rtl
+                        break;
+                        }
+                }
+            chat.ChatDateTime = DateTime.Now.ToString ("yyyy-MM-dd HH:mm");
+            //save
+            bool result = await feService.Create_ChatAsync(chat);
+            //refresh page
+            order = await feService.Read_OrderAsync(Convert.ToInt32(appState.OrderId));
+            appState.SetCmd ("");
+            }
+        }
+    private async Task BtnRefresh ()
+        {
+        order = new Order ();
+        order = await feService.Read_OrderAsync(Convert.ToInt32(appState.OrderId));
+        StateHasChanged();
+        }
+    private void BtnCancel ()
+        {
+        appState.SetCmd("");
+        }
+    private void BtnBackToOrders ()
+        {
+        appState.SetCmd("");
+        Navman.NavigateTo ("/PgOrders");
+        }
+    }

@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.11222.15
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RepairtrackB", "RepairtrackB.csproj", "{946EE0AB-3D00-179A-A89F-3B3833770B3D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RepairtrackS", "..\RepairtrackS\RepairtrackS.csproj", "{865EA905-2313-3DA9-94FD-41338F5ACCFA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{946EE0AB-3D00-179A-A89F-3B3833770B3D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{946EE0AB-3D00-179A-A89F-3B3833770B3D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{946EE0AB-3D00-179A-A89F-3B3833770B3D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{946EE0AB-3D00-179A-A89F-3B3833770B3D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{865EA905-2313-3DA9-94FD-41338F5ACCFA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{865EA905-2313-3DA9-94FD-41338F5ACCFA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{865EA905-2313-3DA9-94FD-41338F5ACCFA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{865EA905-2313-3DA9-94FD-41338F5ACCFA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {82DEA195-601A-4F49-8D90-0FB72A088F29}
+	EndGlobalSection
+EndGlobal

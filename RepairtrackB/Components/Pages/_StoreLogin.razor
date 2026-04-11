@@ -1,0 +1,123 @@
+@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject FeService feService
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+
+<div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+    <div class="text-bg-primary" style="text-align:center;">
+        @appState.CarrierName - ورود مسئول تعميرگاه
+    </div>
+    <EditForm Model="store" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <DataAnnotationsValidator></DataAnnotationsValidator>
+        <MudContainer Class="m-2 px-0">
+            <MudCard Class="mx-0">
+                <MudCardContent Style="background-color:rgba(248,248,248, 1);max-width:500px;min-width:400px;">
+                    <div class="d-flex align-items-center gap-1" style="direction:rtl;font-family:Tahoma;">
+                        <img src="/img/_icoHome0.png" width="24" style="margin-left:10px;margin-right:10px" />
+                        <MudSelect T="int" @ref="refStore" Label="" Value="store.StoreId" ValueChanged="@((int id) => OnStoreChanged(id))" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;">
+                            <MudSelectItem Value=@(0) style="direction:rtl;font-family:Tahoma;">انتخاب کنيد</MudSelectItem>
+                            @foreach(Store strx in lstStores)
+                            {
+                                <MudSelectItem Value=@strx.StoreId style="direction:rtl;">@strx.StoreName</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </div>
+                    @if (@store.StoreName.Length >0)
+                    {
+                    <div style="color:royalblue;font-size:small;text-align:right;margin-top:10px;margin-right:50px;">
+                        @store.StoreName : @store.StoreAds1
+                    </div>                        
+                    }
+                    <hr style="margin-top:40px;margin-bottom:20px;" />
+                    @* <div style="text-align:center;">ورود</div> *@
+                    <MudTextField @ref="refUser" @bind-Value="store.StoreUserName" Label="username" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
+                    <MudTextField @ref="refPass" @bind-Value="store.StorePassword" Label="password" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" />
+                    <div class="d-flex gap-4" style="justify-content: center; align-items: center; margin-top:30px;margin-bottom:20px">
+                        <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Login" Size="Size.Small" OnClick="@(() => Store_Login())" Style="font-family:Tahoma;" FullWidth>ورود مسئول تعميرگاه</MudButton>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudContainer>
+        <div class="d-flex gap-4" style="justify-content: center; align-items: center; margin-top:30px;">
+            <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="@(() => BtnCancel())" Style="font-family:Tahoma;">بازگشت به صفحه اصلي</MudButton>
+        </div>
+    </EditForm>
+</div>
+<script>
+    document.getElementById("txtUser").focus();
+    document.getElementById("txtUser").addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            document.getElementById("txtPass").focus();}});
+</script>
+
+@code {
+    private Store store = new Store();
+    private MudSelect<int> refStore;
+    private MudTextField<string> refUser;
+    private MudTextField<string> refPass; // private ElementReference refPass;
+    private List<Store> lstStores = new List<Store>();
+    private bool _firstRender = true;
+
+    protected override async Task OnInitializedAsync ()
+        {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        appState.SetLoginStatus("loggedout");
+        store.StoreId = Convert.ToInt32(appState.StoreId);
+        await ReadStoresAsync ();
+        }
+    private void TriggerRender ()
+        {
+        InvokeAsync(StateHasChanged);
+        }
+    public async Task HandleUserKeyDown (KeyboardEventArgs e)
+        {
+        if (e.Key == "Enter")
+            {
+            await Task.Delay(1);
+            await refPass.FocusAsync();
+            }
+        }
+    private async Task ReadStoresAsync ()
+        {
+        lstStores = await feService.Read_StoresAsync(Convert.ToInt32(appState.CarrierId));
+        }
+    private async Task OnStoreChanged (int storeId)
+        {
+        appState.SetStoreId(storeId);
+        store.StoreId = storeId;
+        store = await feService.Read_StoreAsync(storeId);
+        store.StoreUserName = "";
+        store.StorePassword = "";
+        StateHasChanged();
+        await Task.Delay(1);
+        await refUser.FocusAsync();
+        }
+    private async Task Store_Login ()
+        {
+        Store savedStore = await feService.LoginStoreAsync(store);
+        if(savedStore.StoreId > 0)
+            {
+            appState.SetCmd ("storeloggedin");
+            appState.SetStoreId (savedStore.StoreId);
+            appState.SetStoreName (savedStore.StoreName);
+            appState.SetUser ("store");
+            appState.SetLoginStatus("loggedin");
+            Navman.NavigateTo("/PgStore");
+            }
+        else
+            {
+            store = new Store ();
+            appState.SetUser ("");
+            }
+        }
+    public async Task BtnCancel ()
+        {
+        appState.SetCmd("");
+        StateHasChanged();
+        }
+
+}

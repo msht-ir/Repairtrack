@@ -1,0 +1,413 @@
+﻿@page "/PgStore"
+
+@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject FeService feService
+@inject IJSRuntime JS
+@implements IDisposable
+@inject ISnackbar Snackbar
+
+<PageTitle>تعميرگاه</PageTitle>
+
+<div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+    <EditForm Model="store" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <DataAnnotationsValidator></DataAnnotationsValidator>
+        <center>
+            <div class="m-2 accordion align-items-center" id="accordionIndex" style="text-align:center;max-width:480px;min-width:380px;">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" style="direction:rtl;">
+                        <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapse0" aria-expanded="false" aria-controls="collapseZero">
+                            <h6 style="color:lightseagreen;margin-left:15px">@store.StoreName</h6>
+                        </button>
+                    </h2>
+                    <div id="collapse0" class="accordion-collapse collapse" data-bs-parent="#accordionIndex">
+                        <div class="accordion-body" style="text-align:center;margin-bottom:25px;">
+                            <p>آدرس : @store.StoreAddress</p>
+                            <h6>Username: @store.StoreUserName</h6>
+                            <MudContainer Class="m-2 px-0">
+                                <MudCard Class="mx-0">
+                                    <MudCardContent Style="background-color:rgba(248,248,248, 1);">
+                                        <MudTextField @ref="refStorePassword" @bind-Value="storePasswordOld" Label="پسورد فعلي" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" InputType="InputType.Password" />
+                                        <MudTextField @ref="refStorePasswordNew" @bind-Value="storePasswordNew" Label="پسورد جديد" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" InputType="InputType.Password" />
+                                        <MudTextField @ref="refStorePasswordRepeat" @bind-Value="storePasswordRepeat" Label="تکرار پسورد جديد" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" InputType="InputType.Password" />
+                                        <MudTextField @ref="refStorePhoneNumber" @bind-Value="store.StorePhoneNumber" Label=" تلفن تعميرگاه" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" />
+                                        <MudTextField @ref="refStoreWorkingTime" @bind-Value="store.StoreWorkingTime" Label="ساعات کار" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" />
+                                        <MudTextField @ref="refAddress" @bind-Value="store.StoreAddress" Label="آدرس" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl;font-family:Tahoma" />
+                                        <MudTextField @ref="refAds1" @bind-Value="store.StoreAds1" Label="خدمات" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl;font-family:Tahoma" />
+                                        <MudTextField @ref="refAds2" @bind-Value="store.StoreAds2" Label="تبليغات" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl;font-family:Tahoma" Lines="5" />
+                                        <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; margin-top:20px;">
+                                            <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Save" Size="Size.Small" OnClick="@(() => BtnUpdateStore())" Style="font-family:Tahoma;">ذخيره</MudButton>
+                                        </div>
+                                    </MudCardContent>
+                                </MudCard>
+                            </MudContainer>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </center>
+            <MudContainer Class="m-2 px-0">
+                <MudCard Class="mx-0">
+                <MudCardContent Style="background-color:rgba(248,248,248, 1);max-width:480px;min-width:380px;">
+                        <h6 style="text-align:center">ليست تعميرکاران اين تعميرگاه</h6>
+                        @foreach (Repairman repairman in lstRepairmen)
+                            {
+                            accardion_i++;
+                        <div class="m-3 accordion align-items-center" id="accordionIndex" style="text-align:center;max-width:480px;min-width:380px;">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#@accardion_i" aria-expanded="false" aria-controls="collapseZero">
+                                            <h6 style="color:lightseagreen;"> @repairman.PersonName </h6>
+                                        </button>
+                                    </h2>
+                                    <div id="@accardion_i" class="accordion-collapse collapse" data-bs-parent="#accordionIndex">
+                                        <div class="accordion-body" style="text-align:center;margin-bottom:25px;">
+                                            <div>
+                                                @repairman.PersonName
+                                            </div>
+                                            <div>
+                                                @repairman.Username
+                                            </div>
+                                            @if((repairman.RepairmanTags & 2) == 2)
+                                                {
+                                                <div style="color:indianred">غير فعال</div>
+                                                }
+                                            <div class="d-flex gap-4 m-1 align-content-center justify-content-center">
+                                                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Delete" Size="Size.Small" OnClick="@(() => BtnDeleteStoreRepairman(repairman))" Style="font-family:Tahoma;">برکناري تعميرکار</MudButton>
+                                                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.List" Size="Size.Small" OnClick="@(() => BtnRepairmanOrders(repairman.RepairmanId))" Style="font-family:Tahoma;">سفارشات</MudButton>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </MudCardContent>
+                </MudCard>
+            </MudContainer>
+                    @if (appState.Cmd == "addnewstorerepairman")
+                        {
+                        <MudContainer Class="m-4 px-0">
+                            <MudCard Class="mx-0">
+                                <MudCardContent Style="background-color:rgba(248,248,248, 1);max-width:480px;min-width:380px;">
+                                    <h6 style="justify-content: center; text-align: center;">افزودن تعميرکار جديد به تعميرگاه</h6>
+                                    <div class="d-flex gap-2" style="justify-content: center; align-items: center;">
+                                        <MudTextField @ref="refPersonMobile" @bind-Value="personMobile" Label="موبايل تعميرکار" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
+                                        <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Search" Size="Size.Small" OnClick="@(() => BtnSearchRepairman())" Style="font-family:Tahoma;">جستجو</MudButton>
+                                    </div>
+                                    <div class="d-flex gap-4" style="justify-content: center; align-items: center;margin-top:30px;">
+                                        <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="@(() => BtnCancel())" Style="font-family:Tahoma;">انصراف</MudButton>
+                                    </div>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudContainer>
+                        }
+                    else if (appState.Cmd=="repairmanfound")
+                        {
+                        <MudContainer Class="m-4 px-0">
+                            <MudCard Class="mx-0">
+                                <MudCardContent Style="background-color:rgba(248,248,248, 1);max-width:480px;min-width:380px;">
+                                    <div>@person.PersonName   </div>
+                                    <div>@person.PersonMobile </div>
+                                    <div>@person.PersonEmail  </div>
+                                    <div>@person.PersonAddress</div>
+                                    <div class="d-flex gap-3" style="justify-content: center; align-items: center; text-align:center; margin-top:20px;">
+                                        <MudButton 
+                                            Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel"
+                                            Size="Size.Small" OnClick="@(() => BtnCancelAddRepairman())"
+                                            Style="font-family:Tahoma;" FullWidth>
+                                            انصراف
+                                        </MudButton>
+                                        <MudButton 
+                                            Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Add" 
+                                            Size="Size.Small" OnClick="@(() => BtnInsertStoreRepairman())" 
+                                            Style="font-family:Tahoma;" FullWidth>
+                                            افزودن تعميرکار
+                                        </MudButton>
+                                    </div>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudContainer>
+                        }
+                    else if (appState.Cmd=="repairmanexists")
+                        {
+                        <MudContainer Class="m-4 px-0">
+                            <MudCard Class="mx-0">
+                                <MudCardContent Style="background-color:rgba(248,248,248, 1);max-width:480px;min-width:380px;">
+                                    <div>@person.PersonName   </div>
+                                    <div>@person.PersonMobile </div>
+                                    <div>@person.PersonEmail  </div>
+                                    <div>@person.PersonAddress</div>
+                                    <div class="d-flex gap-3" style="justify-content: center; align-items: center; text-align:center; margin-top:20px;">
+                                        <MudButton 
+                                            Variant="Variant.Filled" 
+                                            EndIcon="@Icons.Material.Filled.Cancel" 
+                                            Size="Size.Small" OnClick="@(() => BtnCancelAddRepairman())"
+                                            Style="font-family:Tahoma;">
+                                            انصراف
+                                        </MudButton>
+                                        <MudButton 
+                                            Variant="Variant.Filled" 
+                                            EndIcon="@Icons.Material.Filled.CheckCircle" 
+                                            Size="Size.Small" OnClick="@(() => BtnActivateExistingStoreRepairman())"
+                                            Style="font-family:Tahoma;">
+                                            اکانت تعميرکار فعال شود
+                                        </MudButton>
+                                    </div>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudContainer>
+                        }
+                    else if (appState.Cmd == "customersignup")
+                        {
+                        <_Customer/>
+                        }
+                    else
+                        {
+                        <MudContainer Class="m-4 px-0">
+                            <MudCard Class="mx-0">
+                                <MudCardContent Style="background-color:rgba(248,248,248, 1);max-width:480px;min-width:380px;">
+                                    <div class="d-flex gap-4 m-1 align-content-center justify-content-center">
+                                        <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Add" Size="Size.Small" OnClick="@(() => BtnAddNewStoreRepairman())" Style="font-family:Tahoma;">تعميرکار جديد</MudButton>
+                                        <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.List" Size="Size.Small" OnClick="@(() => BtnStoreOrders(store.StoreId))" Style="font-family:Tahoma;">ليست سفارشات</MudButton>
+                                    </div>                        
+                                </MudCardContent>
+                            </MudCard>
+                        </MudContainer>
+                        }
+    </EditForm>
+    <br />
+    <div class="d-flex m-1 align-content-center justify-content-center" style="margin-top:40px;">
+        <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" OnClick="GotoHome" Style="font-family:Tahoma;margin-left:20px">خروج</MudButton>
+    </div>
+</div>
+
+@code {
+    private MudTextField<string> refStorePassword;
+    private MudTextField<string> refStorePasswordNew;
+    private MudTextField<string> refStorePasswordRepeat;
+    private MudTextField<string> refStorePhoneNumber;
+    private MudTextField<string> refStoreWorkingTime;
+    private MudTextField<string> refAddress;
+    private MudTextField<string> refAds1;
+    private MudTextField<string> refAds2;
+    private MudTextField<string> refPersonMobile;
+    private List<Repairman> lstRepairmen = new List<Repairman> (); 
+    private Store store = new Store();
+    private Person person = new Person ();
+    private Repairman repairman = new Repairman ();
+    private string personMobile = "";
+    private string storePasswordOld = "";
+    private string storePasswordNew = "";
+    private string storePasswordRepeat = "";
+    private string strRole = "";
+    private int accardion_i = 0;
+    private bool _firstRender = true;
+
+    //LifeCycleEvents
+    protected override async Task OnInitializedAsync()
+        {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        @if (appState.LoginStatus != "loggedin")
+            {
+            appState.SetCmd ("storelogin");
+            Navman.NavigateTo("/");
+            }
+        else
+            {
+            await ReadStore();            
+            }
+        } 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+        if (_firstRender)
+            {
+            _firstRender = false;
+            await Task.Delay (1);
+            //await refRole.FocusAsync ();        
+            }
+        }
+    private void TriggerRender()
+        {
+        InvokeAsync(StateHasChanged);
+        }
+    public void Dispose()
+        {
+        appState.OnChange -= TriggerRender;
+        }
+    //methods
+    private async Task ReadStore ()
+        {
+        store = await feService.Read_StoreAsync(Convert.ToInt32(appState.StoreId));
+        if (store.StoreId > 0)
+            {
+            lstRepairmen = await feService.Read_RepairmenOfStoreAsync (store.StoreId);
+            appState.SetCmd("storefound");
+            StateHasChanged();
+            }
+        else
+            {
+            Snackbar.Add("خطا", severity: Severity.Warning);
+            appState.SetCmd("");
+            //Navman.NavigateTo("/");
+            }
+        }
+    private void BtnAddNewStoreRepairman ()
+        {
+        appState.SetCmd("addnewstorerepairman");
+        StateHasChanged ();
+        }
+    private async Task BtnSearchRepairman ()
+        {
+        if ((personMobile.Length != 11) || !(personMobile.StartsWith("09")))
+            {
+            Snackbar.Add("شماره موبايل را درست وارد کنيد", severity: Severity.Warning);
+            Snackbar.Add("09xxxxxxxx (11 digits)", severity: Severity.Info);
+            return;
+            }
+        person = await feService.CheckPersonAsync (personMobile);
+        if (person.PersonId > 0)
+            {
+            repairman.RepairmanId = 0; //just to prevent error
+            repairman.StoreId = Convert.ToInt32(appState.StoreId);
+            repairman.PersonId = person.PersonId;
+            repairman.RepairmanTags = 0; //just to prevent error
+            repairman.StoreName = "";    //just to prevent error
+            repairman.PersonName = "";   //just to prevent error
+            repairman.Username = "";     //just to prevent error
+            repairman.lstOrders = new List<Order>();  //just to prevent error
+            repairman = await feService.Check_RepairmanExistsAsync (repairman);
+            if(repairman.RepairmanId > 0)
+                {
+                appState.SetRepairmanId (repairman.RepairmanId);
+                appState.SetCmd ("repairmanexists");
+                Snackbar.Add ("تعميرکار قبلا اينجا بوده", severity: Severity.Warning);
+                StateHasChanged ();
+                }
+            else
+                {
+                appState.SetCmd ("repairmanfound");
+                Snackbar.Add ($"{person.PersonName}", severity: Severity.Info);
+                StateHasChanged ();                
+                }
+            }
+        else
+            {
+            Snackbar.Add($"شماره همراه ثبت نشده است", severity: Severity.Info);
+            appState.SetPersonMobile(personMobile);
+            appState.SetCmd("customersignup");
+            StateHasChanged();
+            }
+        }
+    private async Task BtnInsertStoreRepairman ()
+        {
+        repairman.RepairmanId = 1; //just to eliminate the error
+        repairman.StoreId = store.StoreId;
+        repairman.PersonId = person.PersonId;
+        repairman.RepairmanTags = 1;
+        repairman.StoreName = "";    //just to prevent error
+        repairman.PersonName = "";   //just to prevent error
+        repairman.Username = "";     //just to prevent error
+        repairman.lstOrders = new(); //just to prevent error
+        bool result = await feService.Create_StoreRepairmanAsync (repairman);
+        if (result)
+            {
+            Snackbar.Add ("تعميرکار به تعميرگاه اضافه شد", severity: Severity.Success);
+            await ReadStore ();
+            appState.SetCmd ("");
+            StateHasChanged ();
+            }
+        else
+            {
+            Snackbar.Add ("خطا در افزودن تعميرکار به تعميرگاه", severity: Severity.Warning);                        
+            }
+        }
+    private async Task BtnActivateExistingStoreRepairman ()
+        {
+        repairman.RepairmanTags = 1;
+        bool result = await feService.Update_StoreRepairmanAsync (repairman);
+        if (result)
+            {
+            Snackbar.Add ("تعميرکار فعال شد", severity: Severity.Success);
+            await ReadStore ();
+            appState.SetCmd ("");
+            StateHasChanged ();
+            }
+        else
+            {
+            Snackbar.Add ("خطا در فعال سازي تعميرکار", severity: Severity.Warning);                        
+            }
+        }
+    private async Task BtnUpdateStore ()
+        {
+        if (storePasswordOld.Trim() == "")
+            {
+            storePasswordOld = store.StorePassword;
+            storePasswordNew = store.StorePassword;
+            storePasswordRepeat = store.StorePassword;
+            }
+        if ((storePasswordOld == store.StorePassword) && (storePasswordNew.Trim() == storePasswordRepeat.Trim()) && (storePasswordNew.Trim().Length>=5))
+            {
+            store.StorePassword = storePasswordNew.Trim ();
+            bool result = await feService.Update_StoreAsync(store);
+            if (result)
+                {
+                Snackbar.Add ("تغييرات ذخيره شد", severity: Severity.Success);
+                storePasswordOld="";
+                storePasswordNew="";
+                storePasswordRepeat="";
+                await ReadStore ();
+                appState.SetCmd ("");
+                StateHasChanged ();
+                }
+            else
+                {
+                Snackbar.Add ("خطا در ذخيره تغييرات", severity: Severity.Warning);                        
+                }
+            }
+        else
+            {
+            Snackbar.Add ("خطا - پسوردها را چک کنيد", severity: Severity.Warning);                        
+            }
+        }
+    private async Task BtnDeleteStoreRepairman (Repairman repairman)
+        {
+        bool result = await feService.Delete_StoreRepairmanAsync (repairman.RepairmanId);
+        if (result)
+            {
+            Snackbar.Add ("تعميرکار برکنار شد", severity: Severity.Info);
+            await ReadStore();
+            appState.SetCmd("");
+            StateHasChanged();
+            }
+
+        }
+    private void BtnStoreOrders (int storeId)
+        {
+        appState.SetStoreId (storeId);
+        appState.SetUser("store");
+        Navman.NavigateTo ("/PgOrders");
+        }
+    private void BtnRepairmanOrders (int repairmanId)
+        {
+        appState.SetStoreId (store.StoreId);
+        appState.SetRepairmanId (repairmanId);
+        appState.SetUser("repairman");
+        appState.SetLoginStatus("loggedin");
+        Navman.NavigateTo("/PgOrders");
+        }
+    private void BtnCancel ()
+        {
+        appState.SetCmd("");
+        }
+    private void BtnCancelAddRepairman ()
+        {
+        appState.SetCmd("addnewstorerepairman");
+        }
+    private void GotoHome ()
+        {
+        appState.SetCmd("storelogin");
+        Navman.NavigateTo("/");
+        }
+}

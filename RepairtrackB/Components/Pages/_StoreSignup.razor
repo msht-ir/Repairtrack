@@ -1,0 +1,146 @@
+@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject FeService feService
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@if (appState.Cmd == "storesignup")
+    {
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <h6>@appState.CarrierName : تعميرگاه جديد</h6>
+        <EditForm Model="store" OnValidSubmit="Store_SignUp" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+            <DataAnnotationsValidator></DataAnnotationsValidator>
+            <MudContainer Class="m-4 px-0">
+                <MudCard Class="mx-0">
+                    <MudCardContent Style="background-color:rgba(248,248,248, 1);max-width:500px;min-width:400px">
+                        <div class="mb-4">
+                            <MudSelect T="int" @ref="refCity" @bind-Value="store.CityId" Label="" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small; direction:rtl">
+                                <MudSelectItem Value=@(0) Style="direction:rtl">انتخاب شهر</MudSelectItem>
+                                @foreach(City city in lstCities)
+                                    {
+                                    <MudSelectItem Value=@(city.CityId) Style="direction:rtl">@city.CityName -- @city.ProvinceName</MudSelectItem>
+                                    }
+                            </MudSelect>
+                        </div>
+                        <MudTextField @ref="refStoreName" @bind-Value="store.StoreName" Label="نام تعميرگاه" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl" />
+                        <MudTextField @ref="refAddress" @bind-Value="store.StoreAddress" Label="نشاني" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl" />
+                        <MudTextField @ref="refTelephone" @bind-Value="store.StorePhoneNumber" Label="تلفن" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl" />
+                        <MudTextField @ref="refAddress" @bind-Value="store.StoreWorkingTime" Label="ساعات کار" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl" />
+                        <MudTextField @ref="refAds1" @bind-Value="store.StoreAds1" Label="خدمات تعميرگاه" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl" />
+                        <MudTextField @ref="refAds2" @bind-Value="store.StoreAds2" Label="خدمات تعميرگاه" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl" Lines="5" />
+                        <hr style="color:red; margin-bottom:30px;"/>
+                        <MudTextField @ref="refUsername" @bind-Value="store.StoreUserName" Label="username" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:ltr" />
+                        <MudTextField @ref="refPassword" @bind-Value="store.StorePassword" Label="password" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" Style="direction:ltr" />
+                        <div class="d-flex gap-3" style="margin-top:30px;margin-bottom:30px;">
+                            <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="@(() => BtnCancel())" Style="font-family:Tahoma;" FullWidth>انصراف</MudButton>
+                            <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.AppRegistration" Size="Size.Small" OnClick="@(() => Store_SignUp())" Style="font-family:Tahoma;" FullWidth>ثبت تعميرگاه جديد</MudButton>
+                        </div>
+                    </MudCardContent>
+                </MudCard>
+            </MudContainer>
+        </EditForm>
+    </div>
+    <script>
+        document.getElementById("txtUser").focus();
+        document.getElementById("txtUser").addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                document.getElementById("txtPass").focus();}});
+    </script>
+    }
+
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private Store store = new Store();
+    private MudSelect<int> refCity;
+    private MudTextField<string> refStoreName;
+    private MudTextField<string> refUsername; 
+    private MudTextField<string> refPassword; 
+    private MudTextField<string> refTelephone;
+    private MudTextField<string> refAddress;
+    private MudTextField<string> refAds1;
+    private MudTextField<string> refAds2;
+    private List<City> lstCities = new List<City> ();
+    private bool _firstRender = true;
+
+    protected override async Task OnInitializedAsync ()
+        {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        await ReadCitiesAsync ();
+        if(appState.Cmd == "storeloggedin")
+            {
+            store.StoreId = Convert.ToInt32(appState.StoreId);
+            await ReadStoreAsync (store.StoreId);
+            }
+        }
+    private void TriggerRender ()
+        {
+        InvokeAsync(StateHasChanged);
+        }
+    private async Task ReadCitiesAsync ()
+        {
+        lstCities = await feService.Read_CitiesAsync ();
+        }
+    private async Task ReadStoreAsync (int storeId)
+        {
+        Store store = await feService.Read_StoreAsync (Convert.ToInt32 (appState.StoreId));
+        }
+    public async Task Store_SignUp ()
+        {
+        if(store.StoreName.Trim().Length == 0)
+            {
+            Snackbar.Add("نام تعميرگاه را وارد کنيد", severity: Severity.Warning); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            return;
+            }
+        else if(store.CityId == 0)
+            {
+            Snackbar.Add("يک شهر را انتخاب کنيد", severity: Severity.Warning); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            return;
+            }
+        else if(store.StoreAddress.Trim().Length == 0)
+            {
+            Snackbar.Add("آدرس تعميرگاه را وارد کنيد", severity: Severity.Warning); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            return;
+            }
+        else if(store.StorePhoneNumber.Trim().Length == 0)
+            {
+            Snackbar.Add("شماره تلفن تعميرگاه را وارد کنيد", severity: Severity.Warning); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            return;
+            }
+        else if(store.StoreAds1.Trim().Length == 0)
+            {
+            Snackbar.Add("خدمات تعميرگاه را تکميل کنيد", severity: Severity.Warning); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            return;
+            }
+        store.CarrierId = Convert.ToInt32(appState.CarrierId);
+        bool result = await  feService.Create_StoreAsync (store);
+        if (result)
+            {
+            store = new ();
+            Snackbar.Add("تعميرگاه جديد ايجاد شد", severity: Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            appState.SetCmd ("storelogin");            
+            Navman.NavigateTo ("/");
+            }
+        else
+            {
+            Snackbar.Add("خطا", severity: Severity.Error); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            }
+        }
+    public async Task BtnCancel ()
+        {
+        appState.SetCmd("storelogin");
+        Navman.NavigateTo("/");
+        StateHasChanged();
+        }
+    public async Task HandleUserKeyDown (KeyboardEventArgs e)
+        {
+        if (e.Key == "Enter")
+            {
+            await Task.Delay(1);
+            await refPassword.FocusAsync();
+            }
+        }
+    }

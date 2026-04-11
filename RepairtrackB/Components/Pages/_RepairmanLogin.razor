@@ -1,0 +1,178 @@
+@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject FeService feService
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+
+<div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+    <div class="text-bg-primary" style="text-align:center;">
+        @appState.CarrierName : ورود تعميرکار
+    </div>
+    <EditForm Model="store" OnValidSubmit="Repairman_Login" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <DataAnnotationsValidator></DataAnnotationsValidator>
+        <MudContainer Class="m-2 px-0">
+            <MudCard Class="mx-0">
+                <MudCardContent Style="background-color:rgba(248,248,248, 1);max-width:400px;min-width:350px">
+                    <div class="m-1">
+                        <div class="d-flex align-items-center gap-2" style="margin-top:30px;">
+                            <MudSelect T="int" @ref="refStore" Label="" Value="store.StoreId" ValueChanged="@((int id) => OnStoreChanged(id))" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;direction:rtl">
+                            <MudSelectItem Value=@(0) style="direction:rtl">انتخاب کنيد</MudSelectItem>
+                            @foreach (Store strx in lstStores)
+                                {
+                                <MudSelectItem Value=@(strx.StoreId) style="direction:rtl">@strx.StoreName</MudSelectItem>
+                                }
+                        </MudSelect>
+                            <img src="/img/_icoHome0.png" width="24" style="margin-left:10px;margin-right:10px" />
+                        </div>
+                        <div class="d-flex align-items-center gap-2 align-content-md-center" style="margin-top:10px;">
+                            <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Refresh" Size="Size.Small" OnClick="@(() => OnStoreChanged(store.StoreId))" Style="font-family:Tahoma;">تازه</MudButton>
+                            <MudSelect T="int" @ref="refRepairman" Label="" Value="repairman.RepairmanId" ValueChanged="@((int id) => OnRepairmanChanged(id))" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;direction:rtl">
+                                <MudSelectItem Value=@(0) style="direction:rtl">انتخاب کنيد</MudSelectItem>
+                                @foreach (Repairman repairman in lstRepairmen)
+                                    {
+                                    <MudSelectItem Value=@repairman.RepairmanId style="direction:rtl">@repairman.PersonName</MudSelectItem>
+                                    }
+                            </MudSelect>
+                            <img src="/img/_icoRepairmen.png" width="28" style="margin-left:10px;margin-right:10px" />
+                        </div>
+                        <div class="m-3 accordion align-items-center" id="accordionIndex" style="text-align:center;">
+                        </div>
+                    </div>
+                    <hr style="margin-top:20px;margin-bottom:20px;"/>
+                    <MudTextField @ref="refUser" @bind-Value="mobileNumber" Label="username" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
+                    <MudTextField @ref="refPass" @bind-Value="person.PersonPassword" Label="password" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" />
+                    <div class="d-flex gap-4" style="justify-content: center; align-items: center;margin-top:20px;margin-bottom:20px;">
+                        <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Login" Size="Size.Small" OnClick="@(() => Repairman_Login())" Style="font-family:Tahoma;" FullWidth>ورود تعميرکار</MudButton>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudContainer>
+    </EditForm>
+    <div class="d-flex gap-4" style="justify-content: center; align-items: center;margin-top:30px;margin-bottom:20px;">
+        <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="@(() => BtnCancel())" Style="font-family:Tahoma;">بازگشت به صفحه اصلي</MudButton>
+    </div>
+
+</div>
+<script>
+    document.getElementById("txtUser").focus();
+    document.getElementById("txtUser").addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            document.getElementById("txtPass").focus();}});
+</script>
+
+
+@code {
+    private MudSelect<int> refStore;
+    private MudSelect<int> refRepairman;
+    private MudTextField<string> refUser;
+    private MudTextField<string> refPass; // private ElementReference refPass;
+    private Store store = new Store();
+    private Repairman repairman = new Repairman ();
+    private Person person = new Person ();
+    private List<Store> lstStores = new List<Store>();
+    private List<Repairman> lstRepairmen = new List<Repairman> ();
+    private string mobileNumber = "";
+    private bool _firstRender = true;
+
+    protected override async Task OnInitializedAsync ()
+        {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        await ReadStoresAsync();
+        store.StoreId = Convert.ToInt32(appState.StoreId);
+        //repairman.RepairmanId = Convert.ToInt32(appState.RepairmanId);
+        repairman.RepairmanId = 0;
+        StateHasChanged();
+        }
+    private void TriggerRender ()
+        {
+        InvokeAsync(StateHasChanged);
+        }
+    private async Task OnStoreChanged (int storeId)
+        {
+        appState.SetStoreId(storeId);
+        store.StoreId = storeId;
+        repairman.RepairmanId = 0;
+        lstRepairmen = await feService.Read_RepairmenOfStoreAsync (storeId);
+        StateHasChanged();
+        await Task.Delay(1);
+        await refUser.FocusAsync();
+        }
+    private async Task OnRepairmanChanged (int repairmanId)
+        {
+        appState.SetStoreId(store.StoreId);
+        appState.SetRepairmanId(repairmanId);
+        repairman.RepairmanId = repairmanId;
+        await Task.Yield(); //wait until render is completed
+        await refUser.FocusAsync();
+        }
+    private async Task ReadStoresAsync ()
+        {
+        lstStores = await feService.Read_StoresAsync(Convert.ToInt32(appState.CarrierId));
+        }
+    private async Task Repairman_Login ()
+        {
+        if (repairman.RepairmanId > 0)
+            {
+            if ((mobileNumber.Length != 11) || !(mobileNumber.StartsWith("09")))
+                {
+                Snackbar.Add("نام کاربري  را درست وارد کنيد", severity: Severity.Warning);
+                return;
+                }
+            else
+                {
+                person = await feService.CheckPersonAsync(mobileNumber);
+                if (person.PersonId > 0)
+                    {
+                    appState.SetStoreId(store.StoreId);
+                    appState.SetRepairmanId(repairman.RepairmanId);
+                    person.PersonPassword = person.PersonPassword;
+                    repairman.StoreId = store.StoreId;
+                    repairman.PersonId = person.PersonId;
+                    repairman.RepairmanTags = 0;
+                    repairman.StoreName = "";
+                    repairman.PersonName = "";
+                    repairman.Username = "";
+                    repairman.lstOrders = new();
+                    bool result = await feService.LoginRepairmanAsync (repairman);
+                    if (result)
+                        {
+                        appState.SetUser ("repairman");
+                        appState.SetLoginStatus("loggedin");
+                        Navman.NavigateTo("/PgOrders");
+                    }
+                    else
+                    {
+                    Snackbar.Add("نام کاربري يا پسورد نادرست است", severity: Severity.Warning);                        
+                    }
+                }
+                else
+                    {
+                    Snackbar.Add("نام کاربري يا پسورد نادرست است", severity: Severity.Warning);
+                    mobileNumber = "";
+                    StateHasChanged ();
+                    return;
+                    }
+                }
+            }
+        else
+            {
+            Snackbar.Add("يک تعميرکار از ليست انتخاب کنيد", severity: Severity.Info);
+            }
+        }
+    public async Task HandleUserKeyDown (KeyboardEventArgs e)
+        {
+        if (e.Key == "Enter")
+            {
+            await Task.Delay(1);
+            await refPass.FocusAsync();
+            }
+        }
+    public async Task BtnCancel ()
+        {
+        appState.SetCmd("");
+        StateHasChanged();
+        }
+    }
