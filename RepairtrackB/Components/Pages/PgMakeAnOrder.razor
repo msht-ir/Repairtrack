@@ -37,7 +37,7 @@
                     </div>
                     <MudTextField @bind-Value="order.OrderDetail" Label="شرح" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="5" Style="width:100%;direction:rtl"/>
                         <hr style="color:indianred" />
-                    <MudTextField @ref="refMobile" @bind-Value="personMobile" Label="همراه مشتري" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
+                    <MudNumericField @bind-Value="personMobile" Label="همراه مشتري" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
                 </MudCardContent>
             </MudCard>
         </MudContainer>
@@ -59,7 +59,7 @@
     [Parameter] public string? _storeid { get; set; }
     [Parameter] public string? _repairmanid { get; set; }
     private MudSelect<int> refRepairman;
-    private MudTextField<string> refMobile; // private ElementReference refPass;
+    private MudNumericField<string> refMobile; // private ElementReference refPass;
     private Store store = new Store();
     private Repairman repairman = new Repairman();
     private Person person = new Person();
@@ -67,7 +67,7 @@
     private List<Repairman> lstRepairmen = new List<Repairman>();
     private List<DeviceType> lstDeviceTypes = new List<DeviceType>();
     private List<DeviceBrand> lstDeviceBrands = new List<DeviceBrand>();
-    private string personMobile = "";
+    private Int64 personMobile = 0;
     private bool _firstRender = true;
 
     //LifeCycleEvents
@@ -79,7 +79,7 @@
             {
             Navman.NavigateTo("/");
             }
-        personMobile = appState.PersonMobile ?? "";
+        personMobile = appState.PersonMobile ?? 0;
         }
     protected override async Task OnAfterRenderAsync (bool firstRender)
         {
@@ -116,7 +116,7 @@
     private async Task MakeOrder ()
         {
         //chech customer mobile number
-        string mobileNumber = personMobile;
+        Int64 mobileNumber = personMobile;
         appState.SetPersonMobile (personMobile);
         if ((order.DeviceTypeId == 0) || (order.DeviceBrandId == 0))
             {
@@ -128,7 +128,7 @@
             Snackbar.Add("شرح درخواست را وارد کنيد", severity: Severity.Warning);
             return;
             }
-        else if ((mobileNumber.Length != 11) || !(mobileNumber.StartsWith("09")))
+        else if ((mobileNumber.ToString().Length != 10) || !(mobileNumber.ToString().StartsWith("9")))
             {
             Snackbar.Add("شماره موبايل را درست وارد کنيد", severity: Severity.Warning);
             Snackbar.Add("09xxxxxxxx (11 digits)", severity: Severity.Info);

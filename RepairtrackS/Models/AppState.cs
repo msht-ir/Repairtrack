@@ -30,12 +30,12 @@
         public void SetPersonId (int _PersonId) { PersonId = _PersonId; OnChange?.Invoke (); }
         public string? PersonName { get; private set; }
         public void SetPersonName (string _PersonName) { PersonName = _PersonName; OnChange?.Invoke (); }
-        public string? PersonUsername { get; private set; }
-        public void SetPersonUsername (string _PersonUsername) { PersonUsername = _PersonUsername; OnChange?.Invoke (); }
-        public string? PersonPassword { get; private set; }
-        public void SetPersonPassword (string _PersonPassword) { PersonPassword = _PersonPassword; OnChange?.Invoke (); }
-        public string? PersonMobile { get; private set; }
-        public void SetPersonMobile (string _PersonMobile) { PersonMobile = _PersonMobile; OnChange?.Invoke (); }
+        public Int64? PersonUsername { get; private set; }
+        public void SetPersonUsername (Int64 _PersonUsername) { PersonUsername = _PersonUsername; OnChange?.Invoke (); }
+        public int? PersonPassword { get; private set; }
+        public void SetPersonPassword (int _PersonPassword) { PersonPassword = _PersonPassword; OnChange?.Invoke (); }
+        public Int64? PersonMobile { get; private set; }
+        public void SetPersonMobile (Int64 _PersonMobile) { PersonMobile = _PersonMobile; OnChange?.Invoke (); }
         public int? RepairmanId { get; private set; }
         public void SetRepairmanId (int _RepairmanId) { RepairmanId = _RepairmanId; OnChange?.Invoke (); }
         public string? RepairmanName { get; private set; }

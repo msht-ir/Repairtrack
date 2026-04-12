@@ -88,7 +88,7 @@ namespace RepairtrackB.Services2Backend
                 return false;
                 } 
             }
-        public async Task<Person> CheckPersonAsync (string mobileNumber)
+        public async Task<Person> CheckPersonAsync (Int64 mobileNumber)
             {
             string? connString = _config.GetConnectionString ("cnni");
             string sql = "SELECT PersonId, PersonName, PersonMobile, PersonPassword, PersonEmail, PersonAddress FROM Persons WHERE PersonMobile=@personmobile";
@@ -103,8 +103,8 @@ namespace RepairtrackB.Services2Backend
                 {
                 person.PersonId = reader.GetInt32 (0);
                 person.PersonName = reader.GetString (1);
-                person.PersonMobile = reader.GetString (2);
-                person.PersonPassword = reader.GetString (3);
+                person.PersonMobile = reader.GetInt64 (2);
+                person.PersonPassword = reader.GetInt32 (3);
                 person.PersonEmail = reader.GetString (4);
                 person.PersonAddress = reader.GetString (5);
                 }
@@ -127,12 +127,12 @@ namespace RepairtrackB.Services2Backend
                 SqlDataReader reader = await cmd.ExecuteReaderAsync ();
                 while (await reader.ReadAsync ())
                     {
-                    if ((person.PersonMobile == reader.GetString (2).ToLower ()) && (person.PersonPassword == reader.GetString (3)))
+                    if ((person.PersonMobile == reader.GetInt64 (2)) && (person.PersonPassword == reader.GetInt32 (3)))
                         {
                         personOut.PersonId = reader.GetInt32 (0);
                         personOut.PersonName = reader.GetString (1);
-                        personOut.PersonMobile = reader.GetString (2);
-                        personOut.PersonPassword = reader.GetString (3);
+                        personOut.PersonMobile = reader.GetInt64 (2);
+                        personOut.PersonPassword = reader.GetInt32 (3);
                         personOut.PersonEmail = reader.GetString (4);
                         personOut.PersonAddress = reader.GetString (5);
                         }
@@ -351,7 +351,7 @@ namespace RepairtrackB.Services2Backend
                 repairman.RepairmanTags = reader.GetInt32 (3);
                 repairman.StoreName = reader.GetString (4);
                 repairman.PersonName = reader.GetString (5);
-                repairman.Username = reader.GetString (6);
+                repairman.Username = reader.GetInt64 (6);
                 repairman.lstOrders = new List<Order>();
                 }
             await cnn.CloseAsync ();
@@ -381,7 +381,7 @@ namespace RepairtrackB.Services2Backend
                     RepairmanTags = reader.GetInt32 (3),
                     StoreName = reader.GetString (4),
                     PersonName = reader.GetString (5),
-                    Username = reader.GetString (6)
+                    Username = reader.GetInt64 (6)
                     });
                 }
             await cnn.CloseAsync ();
@@ -410,7 +410,7 @@ namespace RepairtrackB.Services2Backend
                 repairman.RepairmanTags = reader.GetInt32 (3);
                 repairman.StoreName = reader.GetString (4);
                 repairman.PersonName = reader.GetString (5);
-                repairman.Username = reader.GetString (6);
+                repairman.Username = reader.GetInt64 (6);
                 repairman.lstOrders = new List<Order> ();
                 }
             await cnn.CloseAsync ();
@@ -483,8 +483,8 @@ namespace RepairtrackB.Services2Backend
                     {
                     PersonId = reader.GetInt32 (0),
                     PersonName = reader.GetString (1),
-                    PersonMobile = reader.GetString (2),
-                    PersonPassword = reader.GetString (3),
+                    PersonMobile = reader.GetInt64 (2),
+                    PersonPassword = reader.GetInt32 (3),
                     PersonEmail = reader.GetString (4),
                     PersonAddress = reader.GetString (5),
                     });
@@ -719,7 +719,7 @@ namespace RepairtrackB.Services2Backend
                     DeviceBrandName = reader.GetString (9),
                     RepairmanName = reader.GetString (10),
                     CustomerName = reader.GetString (11),
-                    CustomerMobile = reader.GetString (12)
+                    CustomerMobile = reader.GetInt64 (12)
                     });
                 }
             await cnn.CloseAsync ();
@@ -761,7 +761,7 @@ namespace RepairtrackB.Services2Backend
                 order.RepairmanName = reader.GetString (10);
                 order.CustomerName = reader.GetString (11);
                 order.StoreName = reader.GetString (12);
-                order.CustomerMobile = reader.GetString (13);
+                order.CustomerMobile = reader.GetInt64 (13);
                 order.Stata = new List<Status> ();
                 order.Chats = new List<Chat> ();
                 }
@@ -861,21 +861,22 @@ namespace RepairtrackB.Services2Backend
             //mode: order, repairman, customer
             string? connString = _config.GetConnectionString ("cnni");
             string sql = "";
+            //pouya was here
             switch (mode)
                 {
                 case "order":
                         {
-                        sql = "SELECT StatusId, StatusDateTime, OrderId, StatusText FROM Stata WHERE OrderId=@id ORDER BY StatusDateTime DESC";
+                        sql = "SELECT StatusId, StatusDateTime, OrderId, StatusText FROM Stata WHERE OrderId=@id ORDER BY StatusDateTime DESC, StatusId DESC";
                         break;
                         }
                 case "repairman":
                         {
-                        sql = "SELECT StatusId, StatusDateTime, OrderId, StatusText FROM Stata INNER JOIN Orders ON Stata.OrderId=Orders.OrderId WHERE RepairmanId=@id ORDER BY StatusDateTime DESC";
+                        sql = "SELECT StatusId, StatusDateTime, OrderId, StatusText FROM Stata INNER JOIN Orders ON Stata.OrderId=Orders.OrderId WHERE RepairmanId=@id ORDER BY StatusDateTime DESC, StatusId DESC";
                         break;
                         }
                 case "customer":
                         {
-                        sql = "SELECT StatusId, StatusDateTime, OrderId, StatusText FROM Stata INNER JOIN Orders ON Stata.OrderId=Orders.OrderId WHERE CustomerId=@id ORDER BY StatusDateTime DESC";
+                        sql = "SELECT StatusId, StatusDateTime, OrderId, StatusText FROM Stata INNER JOIN Orders ON Stata.OrderId=Orders.OrderId WHERE CustomerId=@id ORDER BY StatusDateTime DESC, StatusId DESC";
                         break;
                         }
                 }

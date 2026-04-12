@@ -33,7 +33,7 @@ namespace RepairtrackB.Service
             var response = await _http.PostAsJsonAsync ("api/LoginRepairman", repairman);
             return response.IsSuccessStatusCode ? true: false; 
             }
-        public async Task<Person> CheckPersonAsync (string mobileNumber)
+        public async Task<Person> CheckPersonAsync (Int64 mobileNumber)
             {
             var response = await _http.PostAsJsonAsync ("api/CheckPerson", mobileNumber);
             if (response.IsSuccessStatusCode)

@@ -40,8 +40,8 @@
                         </div>
                     </div>
                     <hr style="margin-top:20px;margin-bottom:20px;"/>
-                    <MudTextField @ref="refUser" @bind-Value="mobileNumber" Label="username" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
-                    <MudTextField @ref="refPass" @bind-Value="person.PersonPassword" Label="password" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" />
+                    <MudNumericField @bind-Value="mobileNumber" Label="username" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
+                    <MudNumericField @bind-Value="person.PersonPassword" Label="password" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" />
                     <div class="d-flex gap-4" style="justify-content: center; align-items: center;margin-top:20px;margin-bottom:20px;">
                         <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Login" Size="Size.Small" OnClick="@(() => Repairman_Login())" Style="font-family:Tahoma;" FullWidth>ورود تعميرکار</MudButton>
                     </div>
@@ -73,7 +73,7 @@
     private Person person = new Person ();
     private List<Store> lstStores = new List<Store>();
     private List<Repairman> lstRepairmen = new List<Repairman> ();
-    private string mobileNumber = "";
+    private Int64 mobileNumber = 0;
     private bool _firstRender = true;
 
     protected override async Task OnInitializedAsync ()
@@ -98,7 +98,6 @@
         lstRepairmen = await feService.Read_RepairmenOfStoreAsync (storeId);
         StateHasChanged();
         await Task.Delay(1);
-        await refUser.FocusAsync();
         }
     private async Task OnRepairmanChanged (int repairmanId)
         {
@@ -106,7 +105,6 @@
         appState.SetRepairmanId(repairmanId);
         repairman.RepairmanId = repairmanId;
         await Task.Yield(); //wait until render is completed
-        await refUser.FocusAsync();
         }
     private async Task ReadStoresAsync ()
         {
@@ -116,7 +114,7 @@
         {
         if (repairman.RepairmanId > 0)
             {
-            if ((mobileNumber.Length != 11) || !(mobileNumber.StartsWith("09")))
+            if ((mobileNumber.ToString().Length != 10) || !(mobileNumber.ToString().StartsWith("9")))
                 {
                 Snackbar.Add("نام کاربري  را درست وارد کنيد", severity: Severity.Warning);
                 return;
@@ -134,7 +132,7 @@
                     repairman.RepairmanTags = 0;
                     repairman.StoreName = "";
                     repairman.PersonName = "";
-                    repairman.Username = "";
+                    repairman.Username = 0;
                     repairman.lstOrders = new();
                     bool result = await feService.LoginRepairmanAsync (repairman);
                     if (result)
@@ -151,7 +149,7 @@
                 else
                     {
                     Snackbar.Add("نام کاربري يا پسورد نادرست است", severity: Severity.Warning);
-                    mobileNumber = "";
+                    mobileNumber = 0;
                     StateHasChanged ();
                     return;
                     }

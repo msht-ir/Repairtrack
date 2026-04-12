@@ -32,7 +32,7 @@ namespace RepairtrackB.Backend
             return result;
             }
         [HttpPost ("CheckPerson")]
-        public async Task<Person> CheckPersonAsync ([FromBody] string mobileNumber)
+        public async Task<Person> CheckPersonAsync ([FromBody] Int64 mobileNumber)
             {
             var result = await _BeService.CheckPersonAsync (mobileNumber);
             return result;

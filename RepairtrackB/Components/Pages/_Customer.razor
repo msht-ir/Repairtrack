@@ -17,7 +17,7 @@
                             <img src="/img/_icoCustomer.png" width="60" style="margin-left:10px;margin-right:10px;" />
                         </div>
                         <h6 style="text-align:center;margin-bottom:15px;">مشتري</h6>
-                        <MudTextField @ref="refPersonMobile" @bind-Value="person.PersonMobile" Label="تلفن همراه" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
+                        <MudNumericField @bind-Value="person.PersonMobile" Label="تلفن همراه" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
                         <div class ="d-flex gap-3" style="justify-content: center; align-items: center;margin-top:30px;margin-bottom:30px;">
                             <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Backspace" Size="Size.Small" OnClick="@(() => BtnExitToMain())" Style="font-family:Tahoma;" FullWidth>تعميرگاه</MudButton>
                             <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Login" Size="Size.Small" OnClick="@(() => BtnCheckMobileNumber(person.PersonMobile))" Style="font-family:Tahoma;" FullWidth>ورود</MudButton>
@@ -32,7 +32,7 @@
                         <div class="d-flex gap-5" style="justify-content: center; align-items: center;">
                             <img src="/img/_icoCustomer.png" width="60" style="margin-left:10px;margin-right:10px;" />
                         </div>
-                        <MudTextField @ref="refPersonPassword" @bind-Value="personPassword" Label="پسورد" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" />
+                        <MudNumericField @bind-Value="personPassword" Label="پسورد" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" />
                         <div class="d-flex gap-4" style="justify-content: center; align-items: center;margin-top:30px;">
                             <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Large" OnClick="@(() => BtnCancel())" Style="font-family:Tahoma;" FullWidth>انصراف</MudButton>
                             <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Login" Size="Size.Large" OnClick="@(() => BtnCustomerLogin())" Style="font-family:Tahoma;" FullWidth>ورود مشتري</MudButton>
@@ -45,8 +45,8 @@
                             @person.PersonMobile
                         </div>
                         <MudTextField @ref="refPersonName" @bind-Value="person.PersonName" Label="نام" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
-                        <MudTextField @ref="refPersonPassword" @bind-Value="person.PersonPassword" Label="پسورد" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" />
-                        <MudTextField @ref="refPersonPasswordRepeat" @bind-Value="passwordRepeat" Label="تکرار" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" />
+                        <MudNumericField @bind-Value="person.PersonPassword" Label="پسورد" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" />
+                        <MudNumericField @bind-Value="passwordRepeat" Label="تکرار" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" InputType="InputType.Password" />
                         <hr style="color:green;margin:30px;"/>
                         <MudTextField @ref="refPersonEmail" @bind-Value="person.PersonEmail" Label="ايميل اختياري" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
                         <MudTextField @ref="refPersonAddress" @bind-Value="person.PersonAddress" Label="آدرس اختياري" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
@@ -77,8 +77,8 @@
     private MudTextField<string> refPersonAddress; 
     private Person person = new Person();
     private List<Person> lstCustomers = new List<Person> ();
-    private string passwordRepeat = "";
-    private string personPassword = "";
+    private int passwordRepeat = 0;
+    private int personPassword = 0;
     private bool _firstRender = true;
 
     protected override async Task OnInitializedAsync ()
@@ -86,7 +86,7 @@
         appState.OnChange += StateHasChanged;
         appState.OnChange += TriggerRender;
         appState.SetLoginStatus("loggedout");
-        person.PersonMobile = appState.PersonMobile ?? "";
+        person.PersonMobile = appState.PersonMobile ?? 0;
         }
     protected override async Task OnAfterRenderAsync (bool firstRender)
         {
@@ -94,33 +94,33 @@
             {
             _firstRender = false;
             await Task.Delay(1);
-            switch (appState.Cmd)
-                {
-                case "customercheck":
-                        {
-                        await refPersonMobile.FocusAsync ();
-                        break;
-                        }
-                case "customerlogin":
-                        {
-                        await refPersonPassword.FocusAsync ();
-                        break;
-                        }
-                case "customersignup":
-                        {
-                        await refPersonName.FocusAsync ();
-                        break;
-                        }
-                }
+            // switch (appState.Cmd)
+            //     {
+            //     case "customercheck":
+            //             {
+            //             await refPersonMobile.FocusAsync ();
+            //             break;
+            //             }
+            //     case "customerlogin":
+            //             {
+            //             await refPersonPassword.FocusAsync ();
+            //             break;
+            //             }
+            //     case "customersignup":
+            //             {
+            //             await refPersonName.FocusAsync ();
+            //             break;
+            //             }
+            //     }
             }
         }
     private void TriggerRender ()
         {
         InvokeAsync(StateHasChanged);
         }
-    private async Task BtnCheckMobileNumber (string mobileNumber)
+    private async Task BtnCheckMobileNumber (Int64 mobileNumber)
         {
-        if ((mobileNumber.Length != 11) || !(mobileNumber.StartsWith ("09")))
+        if ((mobileNumber.ToString().Length != 10) || !(mobileNumber.ToString().StartsWith ("9")))
             {
             Snackbar.Add("شماره موبايل را درست وارد کنيد", severity: Severity.Warning);
             Snackbar.Add("09xxxxxxxx (11 digits)", severity: Severity.Info);
@@ -136,14 +136,14 @@
             else
                 {
                 Snackbar.Add("شماره موبايل را درست وارد کنيد", severity: Severity.Warning);
-                person.PersonMobile = "";
+                person.PersonMobile = 0;
                 appState.SetCmd("customercheck");
                 }
             }
         }
     private async Task BtnCustomerSignUp ()
         {
-        if ((person.PersonName == "") || (person.PersonPassword.Length < 6))
+        if ((person.PersonName == "") || (person.PersonPassword < 1000))
             {
             Snackbar.Add("اطلاعات ناقص است", severity: Severity.Warning);
             return;
@@ -166,7 +166,7 @@
             {
             Snackbar.Add("مشتري جديد ثبت شد", severity: Severity.Success);
             person = new ();
-            passwordRepeat = "";
+            passwordRepeat = 0;
             appState.SetCmd ("customercheck");
             }
         else
@@ -189,8 +189,8 @@
         else
             {
             Snackbar.Add("شماره همراه يا پسورد نادرست است", severity: Severity.Warning);
-            personPassword = "";
-            person.PersonMobile = "";
+            personPassword = 0;
+            person.PersonMobile = 0;
             appState.SetCmd("customercheck");
             }
         }
@@ -209,9 +209,9 @@
         }
     public async Task BtnCancel ()
         {
-        appState.SetPersonMobile ("");
-        person.PersonMobile = "";
-        personPassword = "";
+        appState.SetPersonMobile (0);
+        person.PersonMobile = 0;
+        personPassword = 0;
         appState.SetCmd("customercheck");
         StateHasChanged();
         }

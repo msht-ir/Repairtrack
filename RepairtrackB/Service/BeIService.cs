@@ -7,7 +7,7 @@ namespace RepairtrackB.Services2Backend
         # region Login
         Task<Store> LoginStoreAsync (Store store);
         Task<bool> LoginRepairmanAsync (Repairman repairman);
-        Task<Person> CheckPersonAsync (string mobileNumber);
+        Task<Person> CheckPersonAsync (Int64 mobileNumber);
         Task<Person> LoginCustomerAsync (Person person);
         #endregion
         #region Carrier

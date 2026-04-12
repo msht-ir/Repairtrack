@@ -28,9 +28,9 @@
                             <MudContainer Class="m-2 px-0">
                                 <MudCard Class="mx-0">
                                     <MudCardContent Style="background-color:rgba(248,248,248, 1);">
-                                        <MudTextField @ref="refStorePassword" @bind-Value="storePasswordOld" Label="پسورد فعلي" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" InputType="InputType.Password" />
-                                        <MudTextField @ref="refStorePasswordNew" @bind-Value="storePasswordNew" Label="پسورد جديد" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" InputType="InputType.Password" />
-                                        <MudTextField @ref="refStorePasswordRepeat" @bind-Value="storePasswordRepeat" Label="تکرار پسورد جديد" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" InputType="InputType.Password" />
+                                        <MudNumericField @bind-Value="storePasswordOld" Label="پسورد فعلي" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" InputType="InputType.Password" />
+                                        <MudNumericField @bind-Value="storePasswordNew" Label="پسورد جديد" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" InputType="InputType.Password" />
+                                        <MudNumericField @bind-Value="storePasswordRepeat" Label="تکرار پسورد جديد" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" InputType="InputType.Password" />
                                         <MudTextField @ref="refStorePhoneNumber" @bind-Value="store.StorePhoneNumber" Label=" تلفن تعميرگاه" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" />
                                         <MudTextField @ref="refStoreWorkingTime" @bind-Value="store.StoreWorkingTime" Label="ساعات کار" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family:Tahoma" />
                                         <MudTextField @ref="refAddress" @bind-Value="store.StoreAddress" Label="آدرس" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl;font-family:Tahoma" />
@@ -92,7 +92,7 @@
                                 <MudCardContent Style="background-color:rgba(248,248,248, 1);max-width:480px;min-width:380px;">
                                     <h6 style="justify-content: center; text-align: center;">افزودن تعميرکار جديد به تعميرگاه</h6>
                                     <div class="d-flex gap-2" style="justify-content: center; align-items: center;">
-                                        <MudTextField @ref="refPersonMobile" @bind-Value="personMobile" Label="موبايل تعميرکار" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
+                                        <MudNumericField @bind-Value="personMobile" Label="موبايل تعميرکار" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" />
                                         <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Search" Size="Size.Small" OnClick="@(() => BtnSearchRepairman())" Style="font-family:Tahoma;">جستجو</MudButton>
                                     </div>
                                     <div class="d-flex gap-4" style="justify-content: center; align-items: center;margin-top:30px;">
@@ -196,7 +196,7 @@
     private Store store = new Store();
     private Person person = new Person ();
     private Repairman repairman = new Repairman ();
-    private string personMobile = "";
+    private Int64 personMobile = 0;
     private string storePasswordOld = "";
     private string storePasswordNew = "";
     private string storePasswordRepeat = "";
@@ -260,7 +260,7 @@
         }
     private async Task BtnSearchRepairman ()
         {
-        if ((personMobile.Length != 11) || !(personMobile.StartsWith("09")))
+        if ((personMobile.ToString().Length != 10) || !(personMobile.ToString().StartsWith("9")))
             {
             Snackbar.Add("شماره موبايل را درست وارد کنيد", severity: Severity.Warning);
             Snackbar.Add("09xxxxxxxx (11 digits)", severity: Severity.Info);
@@ -275,7 +275,7 @@
             repairman.RepairmanTags = 0; //just to prevent error
             repairman.StoreName = "";    //just to prevent error
             repairman.PersonName = "";   //just to prevent error
-            repairman.Username = "";     //just to prevent error
+            repairman.Username = 0;     //just to prevent error
             repairman.lstOrders = new List<Order>();  //just to prevent error
             repairman = await feService.Check_RepairmanExistsAsync (repairman);
             if(repairman.RepairmanId > 0)
@@ -308,7 +308,7 @@
         repairman.RepairmanTags = 1;
         repairman.StoreName = "";    //just to prevent error
         repairman.PersonName = "";   //just to prevent error
-        repairman.Username = "";     //just to prevent error
+        repairman.Username = 0;     //just to prevent error
         repairman.lstOrders = new(); //just to prevent error
         bool result = await feService.Create_StoreRepairmanAsync (repairman);
         if (result)

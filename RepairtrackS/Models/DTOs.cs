@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Numerics;
 
 namespace RepairtrackS.Models
     {
@@ -32,7 +33,7 @@ namespace RepairtrackS.Models
         public int RepairmanTags { get; set; } //1:IsActive 2:IsDeletedByTags
         public string StoreName { get; set; } //info of store in which the repairman work
         public string PersonName { get; set; } //info of person that repairman is!
-        public string Username { get; set; }   //info of person that repairman is!
+        public Int64 Username { get; set; }   //info of person that repairman is!
         public List<Order> lstOrders { get; set; } = new List<Order> ();
         }
     public class Person
@@ -41,9 +42,9 @@ namespace RepairtrackS.Models
         [Required (ErrorMessage = "Name is required")]
         public string PersonName { get; set; } = "";
         [Required (ErrorMessage = "Mobile is required")]
-        public string PersonMobile { get; set; } = "";
+        public Int64 PersonMobile { get; set; } = 0;
         [Required (ErrorMessage = "Password is required")]
-        public string PersonPassword { get; set; } = "";
+        public int PersonPassword { get; set; } = 0;
         public string PersonEmail { get; set; } = "";
         public string PersonAddress { get; set; } = "";
         public List<Order> lstOrders { get; set; } = new List<Order> ();
@@ -62,7 +63,7 @@ namespace RepairtrackS.Models
         public string DeviceBrandName { get; set; } = "";
         public string RepairmanName { get; set; } = "";
         public string CustomerName { get; set; } = "";
-        public string CustomerMobile { get; set; } = "";
+        public Int64 CustomerMobile { get; set; } = 0;
         public string StoreName { get; set; } = "";
         public List<Status> Stata { get; set; } = new List<Status> ();
         public List<Chat> Chats { get; set; } = new List<Chat> ();
