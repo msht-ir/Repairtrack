@@ -143,7 +143,7 @@
         }
     private async Task BtnCustomerSignUp ()
         {
-        if ((person.PersonName == "") || (person.PersonPassword < 1000))
+        if ((person.PersonName == "") || (person.PersonPassword < 100000))
             {
             Snackbar.Add("اطلاعات ناقص است", severity: Severity.Warning);
             return;

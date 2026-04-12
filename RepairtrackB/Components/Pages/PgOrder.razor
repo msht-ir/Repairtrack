@@ -109,7 +109,7 @@
                         @if (appState.Cmd == "addnewchat")
                             {
                             <h6>يادداشت جديد</h6>
-                            <MudTextField @ref="refChat" @bind-Value="strChat" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="5" Style="font-size:small;min-width:300px;direction:rtl" />
+                            <MudTextField @ref="refChat" @bind-Value="strChat" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="5" Style="font-family:Tahoma;;min-width:300px;direction:rtl" />
                             <div Class="d-flex gap-3 align-items-center align-content-center " style="justify-content: center; align-items: center;text-align:center;margin-top:20px;">
                                 <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="BtnCancel" Style="font-family:Tahoma;margin-bottom:10px;">انصراف</MudButton>
                                 <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Save" Size="Size.Small" OnClick="BtnCreateNewChat" Style="font-family:Tahoma;margin-bottom:10px;">ثبت يادداشت</MudButton>
