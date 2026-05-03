@@ -1,0 +1,129 @@
+﻿@page "/FinishedTasks"
+@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject FeService feService
+@inject IJSRuntime JSRuntine
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+<PageTitle>TaskTrack Finished Orders</PageTitle>
+<EditForm Model="lstFinishedOrders" style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <h4 style="margin:20px;">مدير تسک ها: @appState.PersonName</h4>
+        <div class="d-flex gap-3" style="margin-bottom:15px;">
+            <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" OnClick="@(() => BtnBack())" Style="font-family:Tahoma;width:120px;color:indianred">بازگشت</MudButton>
+        </div>
+        <div style="justify-content:center;align-items:center;margin-top:10px;text-align:right;max-width:950px;min-width:700px;">
+            <hr />
+            @* LIST OF FINISHED ORDERS *@
+            @foreach (Order _ord in lstFinishedOrders)
+                {
+                <div style="color:black;text-align:center">@_ord.ProjectName</div> 
+                <div style="font-size:smaller;">
+                    <span style="color:indianred;">@_ord.DateTimeCreated</span> -- <span style="color:royalblue;">@_ord.DateTimeFinished</span>
+                </div> 
+                <div style="color:black;font-weight:bold">
+                    @_ord.OrderName
+                    <img src="/img/icoBook.png" width="20" style="margin-left:5px;margin-right:5px;" title="برو به صفحه تسک" @onclick="@(() => BtnShowOrder(_ord))" />
+                </div>
+                <div style="color:dimgray;font-size:smaller;">
+                    @_ord.OrderDetail
+                </div>
+                <div>
+                    <span style="color:black;font-size:smaller;"> برنامه نويس: @_ord.ExpertName / </span>
+                    <span style="color:black;font-size:small">سوپروايزر: @_ord.SupervisorName </span>                 
+                    <img src="/img/icoDetail.png" width="20" style="margin-left:5px;margin-right:5px;" title="ليست يادداشت هاي اين تسک" @onclick="@(() => BtnShowOrderNotes(_ord))" />
+                </div>
+                DateTime date1 = DateTime.ParseExact(_ord.DateTimeCreated, "yyyy-MM-dd HH:mm", null);
+                DateTime date2 = DateTime.ParseExact(_ord.DateTimeFinished, "yyyy-MM-dd HH:mm", null);
+                TimeSpan difference = date2.Subtract(date1);
+                <p style="color:dimgray;font-size:small;text-align:right;">@difference.Days day(s), @difference.Hours hr, @difference.Minutes min</p>
+                @if ((_cmd == "showordernotes") && (appState.OrderId==_ord.OrderId))
+                    {
+                    <hr style="color:goldenrod"/>
+                    foreach(Note _note in lstNotes)
+                        {
+                        <div style="color:indianred;font-size:smaller;margin-right:15px;">
+                            @_note.NoteDateTime
+                        </div>
+                        <dir style="margin-right:35px;font-size:smaller;white-space:pre-wrap;">
+                            @_note.NoteCreatorName : @_note.NoteText
+                        </dir>
+                        }
+                    }
+                <hr style="color:black"/>
+                }
+            <div class="d-flex gap-3" style="justify-content: center; align-items: center;margin-top:50px;">
+                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" OnClick="@(() => BtnBack())" Style="font-family:Tahoma;width:120px;color:indianred">بازگشت</MudButton>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private MudSelect<int> refProject;
+    private MudSelect<int> refExpert;
+    private MudSelect<int> refSupervisor;
+    private MudTextField<string> refOrderSmall;
+    private MudTextField<string> refOrderLarge;
+    private List<Order> lstFinishedOrders = new List<Order> ();
+    private List<Note> lstNotes = new List<Note> ();
+    private string _cmd = "";
+    private bool _firstRender = true;
+
+    //LifeCycleEvents
+    protected override async Task OnInitializedAsync()
+        {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        @if (Convert.ToBoolean(appState.LoginStatus) == false)
+            {
+            Navman.NavigateTo("/");
+        }
+    } 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_firstRender)
+        {
+            _firstRender = false;
+            await ReadFinishedOrders();
+        }
+    }
+    private void TriggerRender()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+    public void Dispose()
+    {
+        appState.OnChange -= TriggerRender;
+    }
+    private async Task ReadFinishedOrders ()
+    {
+        lstFinishedOrders = await feService.Read_OrdersAsync("finished", 1);
+        StateHasChanged ();
+    }
+    public async Task BtnShowOrderNotes (Order order)
+        {
+        if ((_cmd == "showordernotes") &&(appState.OrderId == order.OrderId))
+            {
+            _cmd = "";
+            }
+        else
+            {
+            lstNotes = await feService.Read_NotesAsync ("ORD", order.OrderId);
+            _cmd = "showordernotes";
+            appState.SetOrderId (order.OrderId);            
+            }
+        }
+    public void BtnShowOrder (Order order)
+        {
+        appState.SetOrderId (order.OrderId);
+        Navman.NavigateTo ("/PgOrder");
+        }
+    private void BtnBack ()
+        {
+        appState.SetCmd ("");
+        Navman.NavigateTo ("/PgOrders");
+        }
+}

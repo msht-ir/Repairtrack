@@ -1,0 +1,75 @@
+TaskTrack
+
+Projects
+ ProjectId
+ ProjectName
+ ProjectUrl
+ ProjectCredentials
+ ProjectNotes
+ ProjectTags
+   1 IsActive
+ 
+Persons
+ PersonId
+ PersonName
+ PersonUsername
+ PersonPassword
+ PersonEmail
+ PersonContact
+ PersonTags
+   1 IsActive? 2 IsAdmin?
+ +lstOrders
+
+Orders
+ OrderId
+ ProjectId
+ OrderName
+ OrderDetail
+ AdminId
+ SupervisorId
+ ExpertId
+ DateTimeCreated
+ DateTimeOpened
+ DateTimeClosed
+ SolutionDetail
+ OrderTags
+   1 IsActive?
+   2 IsUrgent?
+   4 IsHeavy?
+   8 NeedCriticalTest?
+
+Stata
+ StatusId
+ StatusText
+ StatusZOrder
+ StatusTags
+   1 Visible for Experts
+
+
+OrderStata
+ OrderStatusId
+ OrderId
+ StatusId
+ OrderStatusDateTime
+
+
+Notes
+ NoteId
+ NoteCreatorId
+ NoteType {PRJ ADM SUP EXP ORD}
+ NoteParentId
+ NoteDateTime
+ NoteText
+ NoteTags
+   1  RTL
+   2  Imp
+   4  Documentation
+   8  Classified
+   16 IsEditted?
+
+
+
+
+
+
+

@@ -1,0 +1,301 @@
+﻿@page "/PgOrders"
+@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject FeService feService
+@inject IJSRuntime JSRuntine
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+<PageTitle>TaskTrack Orders</PageTitle>
+<EditForm Model="lstOrders" style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        @if (appState.User == "admin")
+            {
+            <h6 style="color:dimgray;margin:20px;">مدير تسک ها: @appState.PersonName</h6>
+            <div class="d-flex gap-3" style="margin-bottom:15px;">
+                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" OnClick="@(() => BtnExit())" Style="font-family:Tahoma;width:120px;color:indianred">خروج</MudButton>
+                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.List" Size="Size.Small" OnClick="@(() => BtnListFinishedTasks())" Style="font-family:Tahoma;width:200px;color:black">تسک هاي پايان يافته</MudButton>
+                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.AddBox" Size="Size.Small" OnClick="@(() => AddNewOrder())" Style="font-family:Tahoma;width:120px;">جديد</MudButton>
+            </div>
+            }
+        else if (appState.User == "expert")
+            {
+            <h6 style="color:dimgray;margin:10px;">@appState.PersonName </h6>
+            @* <div class="d-flex">
+                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" OnClick="@(() => BtnExit())" Style="font-family:Tahoma;">خروج</MudButton>
+            </div> *@
+            }
+        <div style="justify-content:center;align-items:center;margin-top:10px;text-align:center;max-width:800px;min-width:500px;">
+            @* NEW ORDER *@
+            @if (appState.Cmd == "addneworder")
+                {
+                <hr />
+                <h5 style="color:indianred">تسک جديد</h5>
+                @* Project *@
+                <div class="d-flex align-items-center gap-1" style="direction:rtl;font-family:Tahoma;">
+                    <img src="/img/icoMakan.png" width="32" style="margin-left:10px;margin-right:10px" />
+                    <MudSelect T="int" @ref="refProject" Label="" @bind-value="_ord.ProjectId" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;">
+                        <MudSelectItem Value=@(0) style="direction:rtl;"><p style="font-family:Tahoma;">نام پروژه</p></MudSelectItem>
+                        @foreach (Project prj in lstProjects)
+                            {
+                            <MudSelectItem Value=@prj.ProjectId style="direction:rtl;"><p style="font-family:Tahoma;">@prj.ProjectName</p></MudSelectItem>
+                            }
+                    </MudSelect>
+                </div>
+                <div class="d-flex align-items-center gap-1" style="direction:rtl;font-family:Tahoma;">
+                    @* Expert *@
+                    <img src="/img/icoNote.png" width="28" style="margin-left:10px;margin-right:10px" />
+                    <MudSelect T="int" @ref="refExpert" Label="" @bind-value="_ord.ExpertId" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;">
+                        <MudSelectItem Value=@(0) style="direction:rtl;"><p style="font-family:Tahoma;">نام برنامه نويس</p></MudSelectItem>
+                        @foreach (Person exprt in lstExperts)
+                            {
+                            <MudSelectItem Value=@exprt.PersonId style="direction:rtl;"><p style="font-family:Tahoma;">@exprt.PersonName</p></MudSelectItem>
+                            }
+                    </MudSelect>
+                    @* Supervisor *@
+                    <img src="/img/icoSearch.png" width="22" style="margin-left:10px;margin-right:10px" />
+                    <MudSelect T="int" @ref="refSupervisor" Label="" @bind-value="_ord.SupervisorId" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;">
+                        <MudSelectItem Value=@(0) style="direction:rtl;"><p style="font-family:Tahoma;">نام سوپروايزر</p></MudSelectItem>
+                        @foreach (Person sup in lstSupervisors)
+                            {
+                            <MudSelectItem Value=@sup.PersonId style="direction:rtl;"><p style="font-family:Tahoma;">@sup.PersonName</p></MudSelectItem>
+                            }
+                    </MudSelect>
+                </div>
+                @* Task *@
+                <MudTextField @ref="refOrderSmall" @bind-Value="_ord.OrderName" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl;font-family:Tahoma;font-weight:bold" />
+                <MudTextField @ref="refOrderLarge" @bind-Value="_ord.OrderDetail" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="6" Style="direction:rtl;font-family:Tahoma" />
+
+                @* Save *@
+                <div style="margin:20px">
+                    <MudButton Variant="Variant.Outlined" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="@(() => BtnCancel())" Style="font-family:Tahoma;width:130px;margin:5px;color:indianred">انصراف</MudButton>
+                    <MudButton Variant="Variant.Outlined" EndIcon="@Icons.Material.Filled.Save" Size="Size.Small" OnClick="@(() => BtnCreateOrder())" Style="font-family:Tahoma;width:130px;margin:5px;">ذخيره</MudButton>
+                </div>
+                }
+            @* LIST OF ORDERS *@
+            @foreach (Order ord in lstOrders)
+                {
+                <MudContainer Class="m-3 px-0">
+                    <MudCard Class="mx-0">
+                        <MudCardContent Style="background-color:rgba(248,248,248, 1);">
+                            <div style="color:dimgray;font-weight:bold;font-size:smaller;">برنامه نويس: @ord.ExpertName</div> 
+                            <div style="color:indianred;font-weight:bold">@ord.DateTimeCreated</div> 
+                            <div style="color:black;font-weight:bold">@ord.OrderName</div>
+                            @if(appState.User == "admin")
+                                {
+                                <div style="color:black;font-size:small">سوپروايزر: @ord.SupervisorName </div> 
+                                <div class="flex gap-2 m-2" style="justify-content: center; align-items: center;padding:5px">
+                                    <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="@(() => BtnEditOrder(ord))" Style="font-family:Tahoma;width:130px;margin:5px;">ويرايش</MudButton>
+                                    <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Visibility" Size="Size.Small" OnClick="@(() => BtnShowOrder(ord))" Style="font-family:Tahoma;width:130px;margin:5px;">مشاهده</MudButton>
+                                </div>
+                                @* Edit TASK *@
+                                @if((appState.Cmd == "editorder") && (Convert.ToInt32(appState.OrderId) == ord.OrderId))
+                                    {
+                                    <hr />
+                                    <h5 style="color:indianred">ويرايش تسک</h5>
+                                    @* Project *@
+                                    <div class="d-flex align-items-center gap-1" style="direction:rtl;font-family:Tahoma;">
+                                        <img src="/img/icoMakan.png" width="32" style="margin-left:10px;margin-right:10px" />
+                                        <MudSelect T="int" @ref="refProject" Label="" @bind-value="ord.ProjectId" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;">
+                                            <MudSelectItem Value=@(0) style="direction:rtl;"><p style="font-family:Tahoma;">نام پروژه</p></MudSelectItem>
+                                            @foreach (Project prj in lstProjects)
+                                                {
+                                                <MudSelectItem Value=@prj.ProjectId style="direction:rtl;"><p style="font-family:Tahoma;">@prj.ProjectName</p></MudSelectItem>
+                                                }
+                                        </MudSelect>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-1" style="direction:rtl;font-family:Tahoma;">
+                                        @* Expert *@
+                                        <img src="/img/icoNote.png" width="28" style="margin-left:10px;margin-right:10px" />
+                                        <MudSelect T="int" @ref="refExpert" Label="" @bind-value="ord.ExpertId" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;">
+                                            <MudSelectItem Value=@(0) style="direction:rtl;"><p style="font-family:Tahoma;">نام برنامه نويس</p></MudSelectItem>
+                                            @foreach (Person exprt in lstExperts)
+                                                {
+                                                <MudSelectItem Value=@exprt.PersonId style="direction:rtl;"><p style="font-family:Tahoma;">@exprt.PersonName</p></MudSelectItem>
+                                                }
+                                        </MudSelect>
+                                        @* Supervisor *@
+                                        <img src="/img/icoSearch.png" width="22" style="margin-left:10px;margin-right:10px" />
+                                        <MudSelect T="int" @ref="refSupervisor" Label="" @bind-value="ord.SupervisorId" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;">
+                                            <MudSelectItem Value=@(0) style="direction:rtl;"><p style="font-family:Tahoma;">نام سوپروايزر</p></MudSelectItem>
+                                            @foreach (Person sup in lstSupervisors)
+                                                {
+                                                <MudSelectItem Value=@sup.PersonId style="direction:rtl;"><p style="font-family:Tahoma;">@sup.PersonName</p></MudSelectItem>
+                                                }
+                                        </MudSelect>
+                                    </div>
+                                    @* Task *@
+                                    <MudTextField @ref="refOrderSmall" @bind-Value="ord.OrderName" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="direction:rtl;font-family:Tahoma;font-weight:bold" />
+                                    <MudTextField @ref="refOrderLarge" @bind-Value="ord.OrderDetail" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="6" Style="direction:rtl;font-family:Tahoma" />
+                                    @* Save *@
+                                    <div style="margin:20px">
+                                        <MudButton Variant="Variant.Outlined" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="@(() => BtnCancel())" Style="font-family:Tahoma;width:130px;margin:5px;color:indianred">انصراف</MudButton>
+                                        <MudButton Variant="Variant.Outlined" EndIcon="@Icons.Material.Filled.Save" Size="Size.Small" OnClick="@(() => BtnUpdateOrder(ord))" Style="font-family:Tahoma;width:130px;margin:5px;">ذخيره</MudButton>
+                                    </div>
+                                }
+                            }
+                            else
+                                {
+                                @if(ord.ExpertId == Convert.ToInt32 (appState.ExpertId))
+                                    {
+                                    <div class="d-flex gap-5 m-3" style="justify-content: center; align-items: center;">
+                                        <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.EditNote" Size="Size.Medium" OnClick="@(() => BtnShowOrder(ord))" Style="font-family:Tahoma;width:200px;">جزئيات</MudButton>
+                                    </div>
+                                    <hr />
+                                    <div style="color:black;font-size:small">سوپروايزر: @ord.SupervisorName </div>
+                                    }
+                                else
+                                    {
+                                    <div class="d-flex gap-5 m-3" style="justify-content: center; align-items: center;">
+                                        <MudButton Variant="Variant.Outlined" EndIcon="@Icons.Material.Outlined.ManageSearch" Size="Size.Small" OnClick="@(() => BtnShowOrderToSupervisor(ord))" Style="font-family:Tahoma;">سوپروايزر: @ord.SupervisorName</MudButton>
+                                    </div>
+                                    }                                
+                            }
+                        </MudCardContent>
+                    </MudCard>
+                </MudContainer>                                
+                }
+            <br />
+            <hr />
+            <div class="d-flex gap-3" style="justify-content: center; align-items: center;margin-top:50px;">
+                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" OnClick="@(() => BtnExit())" Style="font-family:Tahoma;width:200px;color:indianred">خروج</MudButton>
+                @if (appState.User == "admin")
+                {
+                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.List" Size="Size.Small" OnClick="@(() => BtnListFinishedTasks())" Style="font-family:Tahoma;width:200px;color:black">تسک هاي پايان يافته</MudButton> 
+                }
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private MudSelect<int> refProject;
+    private MudSelect<int> refExpert;
+    private MudSelect<int> refSupervisor;
+    private MudTextField<string> refOrderSmall;
+    private MudTextField<string> refOrderLarge;
+    private List<Project> lstProjects = new List<Project> ();
+    private List<Person> lstExperts = new List<Person> ();
+    private List<Person> lstSupervisors = new List<Person> ();
+    private List<Order> lstOrders = new List<Order> ();
+    private Order _ord = new Order ();
+    private bool _firstRender = true;
+
+    //LifeCycleEvents
+    protected override async Task OnInitializedAsync()
+        {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        @if (Convert.ToBoolean(appState.LoginStatus) == false)
+            {
+            Navman.NavigateTo("/");
+            }
+        } 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+        if (_firstRender)
+            {
+            _firstRender = false;
+            await ReadOrders(appState.User?? "-");
+            await Task.Delay (1);
+            }
+        }
+    private void TriggerRender()
+        {
+        InvokeAsync(StateHasChanged);
+        }
+    public void Dispose()
+        {
+        appState.OnChange -= TriggerRender;
+        }
+    private async Task ReadOrders (string _user)
+        {
+        if (_user == "admin")
+            {
+            lstOrders = await feService.Read_OrdersAsync ("admin", Convert.ToInt32 (appState.AdminId));
+            }
+        else if (_user == "expert")
+            {
+            lstOrders = await feService.Read_OrdersAsync("expert", Convert.ToInt32(appState.ExpertId));
+            }
+        StateHasChanged ();
+        }
+    public void BtnShowOrder (Order order)
+        {
+        appState.SetOrderId (order.OrderId);
+        Navman.NavigateTo ("/PgOrder");
+        }
+    public void BtnShowOrderToSupervisor (Order order)
+        {
+        appState.SetCmd ("showordertosupervisor");
+        appState.SetOrderId (order.OrderId);
+        Navman.NavigateTo ("/PgOrder");
+        }
+    private async Task AddNewOrder ()
+        {
+        lstProjects = await feService.Read_ProjectsAsync();
+        lstExperts = await feService.Read_PersonsAsync("experts", 0);
+        lstSupervisors = await feService.Read_PersonsAsync("experts", 0);
+        _ord = new Order ();
+        appState.SetCmd("addneworder");
+        }
+    private async Task BtnCreateOrder ()
+        {
+        _ord.AdminId = Convert.ToInt32 (appState.PersonId);
+        _ord.DateTimeCreated = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+        _ord.SolutionDetail = "-";
+        _ord.OrderTags = 1;
+        bool result = await feService.Create_OrderAsync(_ord);
+        if (result)
+            {
+            Snackbar.Add("Task created", Severity.Info); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            await ReadOrders(appState.User ?? "-");
+            appState.SetCmd("");
+            }
+        else
+            {
+            Snackbar.Add("error", Severity.Warning); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            }
+        }
+    private async Task BtnEditOrder (Order order)
+        {
+        lstProjects = await feService.Read_ProjectsAsync ();
+        lstExperts = await feService.Read_PersonsAsync("experts", 0);
+        lstSupervisors = await feService.Read_PersonsAsync("experts", 0);
+        appState.SetOrderId (order.OrderId);
+        appState.SetCmd ("editorder");
+        }
+    private async Task BtnUpdateOrder (Order order)
+        {
+        bool result = await feService.Update_OrderAsync(order);
+        if (result)
+            {
+            Snackbar.Add("Task updated", Severity.Info); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            await ReadOrders(appState.User ?? "-");
+            appState.SetCmd("");
+            }
+        else
+            {
+            Snackbar.Add("error", Severity.Warning); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar            
+            }
+        }
+    private void BtnReportAllOrders ()
+        {
+        
+        }
+    private void BtnCancel ()
+        {
+        appState.SetCmd ("");
+        }
+    private void BtnListFinishedTasks ()
+        {
+        appState.SetCmd("listfinishedtasks");
+        Navman.NavigateTo("/FinishedTasks");
+        }
+    private void BtnExit ()
+        {
+        appState.SetCmd ("");
+        Navman.NavigateTo ("/");
+        }
+}

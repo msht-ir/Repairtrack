@@ -1,0 +1,385 @@
+﻿@page "/PgOrder"
+@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject FeService feService
+@inject IJSRuntime JSRuntine
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+<PageTitle>Tasktrack - Orders</PageTitle>
+<div style="display: flex; flex-direction: column; justify-content: center; align-items: center;margin-top:15px;">
+    @if(appState.User == "admin")
+        {
+        <h6 style="color:dimgray">کاربر: ادمين تسک ها</h6>
+        }
+    else if (appState.User == "expert")
+        {
+        if (appState.Cmd == "showordertosupervisor")
+            {
+            <h6 style="color:dimgray">کاربر: @order.SupervisorName</h6>
+            }
+        else
+            {
+            <h6 style="color:dimgray">کاربر: @order.ExpertName</h6>
+            }
+        }
+    <EditForm Model="order" style="display:flex; flex-direction:column; justify-content:center; align-items:center;text-align:center;max-width:800px;min-width:500px;">
+        <MudContainer Class="m-2 px-0">
+            <MudCard Class="mx-0">
+                <MudCardContent Style="background-color:rgba(248,248,248, 1);">
+                    <div style="color:black;font-weight:bold">@order.ExpertName</div>
+                    <div style="color:indianred;font-weight:bold">@order.DateTimeCreated</div> 
+                    <div style="color:black;font-weight:bold">@order.OrderName</div>
+                    <div style="color:black;font-size:smaller;color:dimgray">سوپروايزر: @order.SupervisorName</div>                        
+                </MudCardContent>
+            </MudCard>
+        </MudContainer>
+        @* ACCARDIONS *@
+        <div class="md-2 accordion align-items-center" id="accordionIndex0" style="text-align:center;max-width:800px;min-width:500px;">
+            @* TASK DETAIL *@
+            <div class="md-2 accordion-item">
+                <h2 class="accordion-header gap-2" style="direction:ltr;">
+                    <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_0" aria-expanded="false" aria-controls="collapse_0">
+                        <h6 style="color:lightseagreen; margin-left:15px;">
+                            <img src="/img/icoDetail.png" width="22" style="margin-left:10px;margin-right:10px" />
+                            Task Detail
+                        </h6>
+                    </button>
+                </h2>
+                <div id="collapse_0" class="accordion-collapse collapse" data-bs-parent="#accordionIndex0">
+                    <div class="accordion-body" style="text-align:center;margin-bottom:25px;text-align:center;">
+                    <div style="color:royalblue;white-space: pre-wrap;text-align:right">@order.OrderDetail</div>
+                    </div>
+                </div>
+            </div>
+        @* PROJECT CREDENTIALS *@
+            <div class="accordion-item">
+            <h2 class="accordion-header" style="direction:ltr;">
+                <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_1" aria-expanded="false" aria-controls="collapse_1">
+                    <h6 style="color:lightseagreen; margin-left:15px;">
+                        <img src="/img/icoLock.png" width="18" style="margin-left:10px;margin-right:10px" />
+                        Credentials
+                    </h6>
+                </button>
+            </h2>
+            <div id="collapse_1" class="accordion-collapse collapse" data-bs-parent="#accordionIndex0">
+                <div class="accordion-body" style="text-align:start;margin-bottom:25px;font-size:small; white-space: pre-wrap;">
+                    @project.ProjectName<br />
+                    @project.ProjectUrl<br />
+                    @project.ProjectCredentials<br />
+                    @project.ProjectNotes<br />
+                </div>
+            </div>
+        </div>
+        @* ORDER NOTES *@
+            <div class="accordion-item">
+                <h2 class="accordion-header" style="direction:ltr;">
+                    <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_2" aria-expanded="false" aria-controls="collapse_2">
+                        <h6 style="color:lightseagreen; margin-left:15px;">
+                            <img src="/img/icoNote.png" width="22" style="margin-left:10px;margin-right:10px" />
+                            Programmer Notes <span style="color:indianred; font-size:smaller;">(@order.Notes.Count)</span>
+                        </h6>
+                    </button>
+                </h2>
+                <div id="collapse_2" class="accordion-collapse collapse" data-bs-parent="#accordionIndex0">
+                    <div class="accordion-body" style="text-align:center;margin-bottom:25px;text-align:center;">
+                        @* NEW NOTE INPUT*@
+                        @if (_cmd == "addnewnote")
+                            {
+                            <h6>يادداشت جديد</h6>
+                            <MudTextField @ref="refNote" @bind-Value="strNote" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="5" Style=@($"width:100%;direction:{(noteRtl ? "rtl" : "ltr")};font-size:13px;font-family:{(noteRtl ? "'Segoe UI'" : "'Courier New', Courier, monospace")};color:black;") />
+                            <MudCheckBox @bind-Value="noteRtl" Label="rtl" Color="Color.Success" title="راست به چپ" />
+                            <div Class="d-flex gap-3 align-items-center align-content-center " style="justify-content: center; align-items: center;text-align:center;margin-top:20px;">
+                                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="BtnCancel" Style="font-family:Tahoma;margin-bottom:10px;">انصراف</MudButton>
+                                <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Save" Size="Size.Small" OnClick="BtnCreateNewNote" Style="font-family:Tahoma;margin-bottom:10px;">ثبت</MudButton>
+                            </div>
+                            }
+                        else
+                            {
+                            @* NEW NOTE BUTTON *@
+                            <div Class="d-flex gap-3 align-items-center align-content-center " style="justify-content: center; align-items: center;text-align:center;">
+                                @if (appState.User == "expert")
+                                    {
+                                    <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.ControlPoint" Size="Size.Small" Style="font-family:Tahoma;" OnClick='@(() => AddNewNote())'>يادداشت</MudButton>
+                                    }
+                            </div>
+                            }
+                        <hr />
+                        @* LIST OF NOTES *@
+                        @foreach (Note note in order.Notes)
+                            {
+                            <MudContainer Class="m-2 px-0">
+                                <MudCard Class="mx-0">
+                                    <MudCardContent Style="background-color:rgba(248,248,248, 1);">
+                                        <div style="font-weight:bold; color:indianred">@note.NoteDateTime</div>
+                                        @if ((note.NoteTags & 8) == 8)
+                                            {
+                                            <p style="font-size:smaller;color:indianred">[CLASSIFIED]</p>
+                                            }
+                                        <p style="text-align:right;font-size:smaller;color:royalblue">@note.NoteCreatorName</p>                                            
+                                        @if (note.IsRtl)
+                                            {
+                                            <div style="text-align:right;white-space: pre-wrap;">@note.NoteText</div>                                            
+                                            }
+                                        else
+                                            {
+                                            <div style="text-align:left;white-space: pre-wrap;">@note.NoteText</div>
+                                            }
+                                        @if ((note.NoteCreatorId == order.SupervisorId) && (appState.Cmd == "showordertosupervisor"))
+                                            {
+                                            <hr />
+                                            <button class="btn btn-link" @onclick="()=>btnDeleteNote(note.NoteId)">
+                                                <img src="/img/icoDelete.png" width="20" style="margin-left:10px;margin-right:10px" />
+                                            </button>
+                                            }
+                                        @if ((appState.User == "expert") && (appState.Cmd != "showordertosupervisor"))
+                                            {
+                                            <hr />
+                                            <button class="btn btn-link" @onclick="()=>btnDeleteNote(note.NoteId)">
+                                                <img src="/img/icoDelete.png" width="20" style="margin-left:10px;margin-right:10px" />
+                                            </button>
+                                            }
+                                    </MudCardContent>
+                                </MudCard>
+                            </MudContainer>
+                            }
+                    </div>
+                </div>
+            </div>
+        </div>
+        @* ORDER STATA *@
+        <br />
+        <br />
+        @if (appState.Cmd == "addnewstatus")
+            {
+            <MudContainer Class="m-2 px-0">
+                <MudCard Class="mx-0">
+                    <MudCardContent Style="background-color:rgba(248,248,248, 1);">
+                        <h6>ثبت وضعيت</h6>
+                        <div Class="d-flex gap-3 align-items-center align-content-center m-3" style="justify-content: center; align-items: center;text-align:center;">
+                            <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Cancel" Size="Size.Small" OnClick="BtnCancel" Style="font-family:Tahoma;margin-bottom:10px;">انصراف</MudButton>
+                            <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Save" Size="Size.Small" OnClick="BtnCreateNewStatus" Style="font-family:Tahoma;margin-bottom:10px;">ثبت</MudButton>
+                            <MudSelect T="int" @ref="refOrderStata" Label="" @bind-Value="intStatus" Class="w-auto" Variant="Variant.Outlined" Margin="Margin.Dense" Style="font-size:small;max-width:100%;min-width:80%; direction:rtl; text-align:right;">
+                                <MudSelectItem Value="0" Style="direction:rtl;"><p style="font-family:Tahoma">انتخاب کنيد</p></MudSelectItem>
+                                    @foreach (Status status in lstStata)
+                                        {
+                                        <MudSelectItem Value=@status.StatusId Style="direction:rtl"><p style="font-family:Tahoma">@status.StatusText</p></MudSelectItem>
+                                        }
+                            </MudSelect>
+                        </div>
+                    </MudCardContent>
+                </MudCard>
+            </MudContainer>            
+            }
+        else
+            {
+            if((appState.User=="expert") && (appState.Cmd!="showordertosupervisor"))
+                {
+                <div class ="d-flex gap-4">
+                    <MudButton Variant="Variant.Filled" 
+                    EndIcon="@Icons.Material.Filled.ControlPoint"
+                    Size="Size.Small" Style="font-family:Tahoma;margin-bottom:10px;width:200px;"
+                    OnClick="AddNewStatus">
+                    ثبت وضعيت
+                </MudButton>
+                </div>
+                }
+            }
+        @* list order stata *@
+        @foreach (OrderStatus orderStatus in order.OrderStata)
+        {
+        <MudContainer Class="m-2 px-0">
+            <MudCard Class="mx-0">
+                <MudCardContent Style="background-color:rgba(242,242,242, 1);">
+                    <div class="d-flex gap-3">
+                        <div style="font-weight:bold; color:indianred">@orderStatus.OrderStatusDateTime</div>
+                        <div style="text-align:right">@orderStatus.StatusText</div>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudContainer>            
+        }
+    </EditForm>
+    <br />
+    <br />
+    <div class="d-flex gap-4" style="margin:15px;">
+        <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.KeyboardReturn" Size="Size.Small" Style="font-family:Tahoma;width:100px;color:indianred;" OnClick='@(() => BtnBackToOrders())'>بازگشت</MudButton>
+        @if (appState.Cmd == "showordertosupervisor")
+            {
+            <MudButton Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.Approval" Size="Size.Small" Style="font-family:Tahoma;width:300px;color:black;font-weight:bold;" OnClick='@(() => BtnApproveOrder(order))'>تاييد @order.SupervisorName</MudButton>
+            }
+    </div>
+</div>
+
+@code {
+    private MudSelect<int> refOrderStata;
+    private MudTextField<string> refNote;
+    private MudTextField<string> refStatus;
+    private bool noteRtl = true;
+    private int intStatus = 0;
+    private string strNote = "";
+    private Project project = new Project ();
+    private List<Status> lstStata = new List<Status>();
+    private Order order = new Order ();
+    private List<Order> lstOrders = new List<Order>();
+    private string _cmd = "";
+    private bool _firstRender = true;
+
+    //LifeCycleEvents
+    protected override async Task OnInitializedAsync ()
+        {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        @if (Convert.ToInt32(appState.LoginStatus) != 1)
+            {
+            appState.SetCmd("login");
+            Navman.NavigateTo ("/");
+            }
+        else
+            {
+            await BtnRefresh ();
+            StateHasChanged();
+            }
+        }
+    protected override async Task OnAfterRenderAsync (bool firstRender)
+        {
+        if (_firstRender)
+            {
+            _firstRender = false;
+            await Task.Delay(1);
+            }
+        }
+    private void TriggerRender ()
+        {
+        InvokeAsync(StateHasChanged);
+        }
+    public void Dispose ()
+        {
+        appState.OnChange -= TriggerRender;
+        }
+    private void AddNewStatus ()
+        {
+        appState.SetCmd ("addnewstatus");
+        }
+    private async Task BtnCreateNewStatus ()
+        {
+        Console.WriteLine ();
+        if (intStatus > 0)
+            {
+            OrderStatus orderStatus = new OrderStatus();
+            orderStatus.OrderId = Convert.ToInt32(appState.OrderId);
+            orderStatus.StatusId = intStatus;
+            orderStatus.OrderStatusDateTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            //save
+            bool result = await feService.Create_OrderStatusAsync (orderStatus);
+            await BtnRefresh ();
+            appState.SetCmd("");
+            }
+        }
+    private void AddNewNote ()
+        {
+        strNote="";
+        noteRtl = true;
+       _cmd = "addnewnote";
+        }
+    private async Task BtnCreateNewNote ()
+        {
+        if (strNote.Length > 0)
+            {
+            Note note = new Note ();
+            note.NoteText = strNote;
+            note.NoteParentId = Convert.ToInt32(appState.OrderId);
+            note.NoteCreatorId = Convert.ToInt32 (appState.ExpertId);
+            note.NoteTags = noteRtl ? 1 : 0; //rtl
+            note.NoteType = "ORD"; //note for an order
+            note.NoteDateTime = DateTime.Now.ToString ("yyyy-MM-dd HH:mm");
+            //save
+            bool result = await feService.Create_NoteAsync(note);
+            //refresh page
+            await BtnRefresh ();
+            _cmd ="";
+            }
+        }
+    private async Task BtnRefresh ()
+        {
+        lstOrders = await feService.Read_OrdersAsync("order", Convert.ToInt32(appState.OrderId));
+        order = lstOrders[0];
+        lstStata = await feService.Read_StataAsync();
+        order.OrderStata = await feService.Read_OrderStataAsync(Convert.ToInt32(appState.OrderId));
+        order.Notes = await feService.Read_NotesAsync("ORD", Convert.ToInt32(appState.OrderId));
+        order.Project = await feService.Read_ProjectAsync(order.ProjectId);
+        project = order.Project;
+        StateHasChanged();
+        }
+    private async Task btnDeleteNote (int noteId)
+        {
+        //approve Order
+        var message = new MarkupString($"<hr><span style='color:black'>اين يادداشت حذف شود؟ مطمئن هستيد؟</span><br><br><div style='text-align:center'><img src='/img/icoDelete.png' width='50'/></div><br><hr>");
+        bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "OK", cancelText: "Cancel");
+        if (confirmResult == true)
+            {
+            bool result = await feService.Delete_NoteAsync (noteId);
+            if (result)
+                {
+                Snackbar.Add("Note deleted", Severity.Info); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+                await BtnRefresh();
+                appState.SetCmd("");
+                }
+            else
+                {
+                Snackbar.Add("error", Severity.Warning); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+                }
+            }
+        }
+    public async Task BtnApproveOrder (Order order)
+        {
+        appState.SetOrderId(order.OrderId);
+        //approve Order (add a Status)
+        var message = new MarkupString($"<hr><span style='color:black'>آيا اين تسک به درستي انجام شده است؟</span><br><br><div style='text-align:center'><img src='/img/_gifWait.gif' width='90'/></div><br><hr>");
+        bool? confirmResult = await DialogService.ShowMessageBox(title: "Approve the Task", markupMessage: message, yesText: "Yes", cancelText: "Not Yet");
+        if (confirmResult == true)
+            {
+            OrderStatus orderStatus = new OrderStatus() { OrderId = order.OrderId, StatusId = 5, OrderStatusDateTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm") };
+            bool result0 = await feService.Create_OrderStatusAsync(orderStatus);
+            if (result0)
+                {
+                Snackbar.Add("approved", Severity.Info); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+                //set Order Finish Time
+                order.DateTimeFinished = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+                //save
+                bool result = await feService.Update_OrderAsync(order);
+                if (result)
+                    {
+                    Snackbar.Add("finish-time set", Severity.Info); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+                    }
+                //ok, set Order Tags : Inactive
+                int i = (order.OrderTags & ~1);
+                bool result1 = await feService.Update_OrderTagsAsync(order.OrderId, i);
+                if (result1)
+                    {
+                    Snackbar.Add("task closed", Severity.Info); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+                    Navman.NavigateTo ("/PgOrders");
+                    }
+                }
+            StateHasChanged();
+            }
+        }
+    private void BtnCancel ()
+        {
+        appState.SetCmd("");
+        }
+    private void BtnBackToOrders ()
+        {
+        if (appState.Cmd == "listfinishedtasks")
+            {
+            appState.SetCmd("");
+            Navman.NavigateTo("/FinishedTasks");
+            }
+        else
+            {
+            appState.SetCmd("");
+            Navman.NavigateTo("/PgOrders");
+            }
+        }
+    }
