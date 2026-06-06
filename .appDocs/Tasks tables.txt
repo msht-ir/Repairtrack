@@ -1,0 +1,85 @@
+Tasks
+
+
+t_Corporations
+  CorporationId
+  CorporationName
+  UserId_ContactPersonId
+  CorporationWebPageUrl
+
+t_Softwares
+  SoftwareId
+  CorporationId
+  SoftwareName
+  SoftwareHomepageUrl
+  SoftwareNotes
+
+t_Stata
+  StatusId
+  StatusName
+  StatusZOrder
+  StatusTags
+
+t_TaskAttachments
+  TaskAttachmentId
+  TaskId
+  AttachmentTitle
+  Attachment
+  AttachmentFileTypeId *****
+
+t_TaskNotes
+  TaskNoteId
+  UserId_TaskNoteCreator
+  TaskId
+  TaskNoteString
+  NoteDateTimeCreatedEn
+  NoteDateTimeCreatedFa
+
+t_Tasks
+  TaskId
+  TaskTypeId
+  ParentTaskId
+  TaskPriorityLevel
+  SoftwareId
+  UserId_TaskCreator
+  TaskDateTimeCreatedEn
+  TaskDateTimeCreatedFa
+  TaskTitle
+  TaskDescription
+  UserId_TaskAdmin
+  UserId_Expert
+  UserId_Supervisor
+  TaskSolutionReport
+  TaskDateTimeStartedEn
+  TaskDateTimeStartedFa
+  TaskDateTimeFinishedEn
+  TaskDateTimeFinishedFa
+
+t_TaskStata
+  TaskStatusId
+  TaskId
+  StatusId
+  TaskStatusDateTimeEn
+  TaskStatusDateTimeFa
+
+t_TaskTypes
+  TaskTypeId
+  TaskTypeName
+  TaskTypeExpertLevel
+
+t_TaskUrls
+  TaskUrlId
+  TaskId
+  TaskUrlAddress
+  TaskUrlDescription
+
+t_Users
+  UserId
+  UserDisplayName
+  UserUserame
+  UserPassword
+  UserTags
+
+t_FileTypes
+  FileTypeId
+  FileType
